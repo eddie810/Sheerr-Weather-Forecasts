@@ -21,6 +21,9 @@ WordPress site, not the Python code in this repo. Write to Eddie in plain langua
   Lint PHP locally (`php -l`, prefix `<?php`) before saving a snippet.
 - Purge the LiteSpeed page cache after changes: `POST /wp-json/code-snippets/v1/snippets/23/activate`
   (single-use snippet that runs `litespeed_purge_all`).
+  **During busy times (storms, outages, right after an app push) don't purge everything**: on Nov 30, 2026 a purge-all in the
+  middle of a rush helped trip Hostinger's automatic protection (see snippet 34). Purge only what changed (`litespeed_purge_url`,
+  or let publishing purge the post itself).
 - Private keys are stored as WordPress options and never exposed: `sw_twc_api_key` (weather.com / TWC),
   `sw_smg_token` (Streamology), `sw_fb_page_id` + `sw_fb_page_token` (Facebook Page "Meteorologist Eddie Sheerr", set in
   Settings → General; Page token expires Dec 18, 2026 unless Eddie swaps in a never-expiring one).
@@ -46,7 +49,7 @@ WordPress site, not the Python code in this repo. Write to Eddie in plain langua
 | 21 | Info pages, contact form, footer, old Squarespace URL redirects |
 | 27 | Streamology Player Builder (Tools → Player Builder; players stored in option `sw_players`) |
 | 32 | Site search page |
-| 34 | App feed at the old Squarespace address (`/forecasts?format=rss`) — the mobile app reads this |
+| 34 | App feed at the old Squarespace address (`/forecasts?format=rss`) — the mobile app reads this. **Stampede-proof since Nov 30, 2026**: on Nov 30 ~2,500 app users opened the app at once (power outage, 6,624 feed requests in ~10 min); each page-cache purge made concurrent requests rebuild the 650 KB 20-post feed from the database, and Hostinger's automatic abuse protection put the whole site (feed, /wp-json/, every page) behind a LiteSpeed "Bot Verification" reCAPTCHA for ~20 min, so the app showed nothing. Hostinger: it **can't be disabled or exempted on shared hosting** (only on VPS); the cure is less sustained DB load. Now a ready-made copy is kept as a file (`uploads/sw-cache/feed-app.xml` / `feed-site.xml` for `/feed/`, + .json meta); when a published post changes (`transition_post_status` bumps option `sw_feed_ver`) exactly one request rebuilds it (atomic lock file), everyone else gets the previous copy (`X-SW-Feed: stale`, not page-cached) meanwhile; fresh copies say `X-SW-Feed: file` and are page-cached 10 min, tagged FD. Byte-for-byte the same as WordPress's feed (tested: 20 simultaneous requests after a change = 1 rebuild + 19 old copies). Logged-in users and extra query parameters bypass it; kill switch `SW_FEED_FILECACHE`. Backup of the old snippet: scratchpad `feedfix/s34_backup_nov30.json` |
 | 39 | Facebook Page settings fields |
 | 40 | Wreckhouse Wind Gauge page (/wreckhouse/): ECCC station + HRDPS forecast, warning level 100 km/h |
 | 41 | Regional forecast pages (`[sw_region region="..."]`): next 3 periods + the 2 days after (TWC 5-day, 1-hour cache); regions in `sw_rg_regions()`, menu order in `sw_rg_menu()` (also feeds the region switcher on each page and the phone "More" menu). Homepage "Regional Forecasts" list is in Elementor (page 45) and must be updated by hand when a region is added |
