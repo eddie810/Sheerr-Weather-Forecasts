@@ -33,6 +33,7 @@ WordPress site, not the Python code in this repo. Write to Eddie in plain langua
   Useful endpoints: `/v3/wx/forecast/daily/5day`, `/v3/wx/forecast/hourly/2day`,
   `/v3/wx/observations/current`, `/v3/location/near?product=pws`, `/v2/pws/observations/current`.
 - Environment Canada alerts (public): `https://api.weather.gc.ca/collections/weather-alerts/items?lang=en&province=NL&f=json`.
+- **Use TWC alerts for current alert details (Eddie, Nov 30, 2026)**: the api.weather.gc.ca collection lagged EC's new advisories/statements by 30+ min that day. TWC: `/v3/alerts/headlines?geocode=<lat>,<lon>&format=json&language=en-US` at a point inside each EC zone (`countryCode=CA&adminDistrictCode=NL` or `NF` is refused), dedupe by `detailKey`, full text from `/v3/alerts/detail?alertId=<detailKey>` (`alertDetail.texts[].description`). Labrador alert times are AST. Fallback: EC regional RSS `https://weather.gc.ca/rss/battleboard/nl<N>_e.xml` (titles only) + `https://weather.gc.ca/warnings/report_e.html?nl<N>` (curl -L).
 
 ### Key snippets (Code Snippets IDs)
 
