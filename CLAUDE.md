@@ -19,6 +19,7 @@ WordPress site, not the Python code in this repo. Write to Eddie in plain langua
 - Elementor MCP server is configured in `.mcp.json` (same secret). Use it for Elementor page layouts.
 - Custom code lives in the **Code Snippets** plugin: `GET/POST /wp-json/code-snippets/v1/snippets[/<id>]`.
   Lint PHP locally (`php -l`, prefix `<?php`) before saving a snippet.
+  **Deleting an active snippet only deactivates it** (DELETE returns 200 and it stays, switched off); delete again (204), or deactivate first, then confirm GET = 404. ~35 TEMP relays had piled up this way until Dec 1, 2026.
 - Purge the LiteSpeed page cache after changes: `POST /wp-json/code-snippets/v1/snippets/23/activate`
   (single-use snippet that runs `litespeed_purge_all`).
   **During busy times (storms, outages, right after an app push) don't purge everything**: on Nov 30, 2026 a purge-all in the
