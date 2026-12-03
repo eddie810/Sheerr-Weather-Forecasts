@@ -150,7 +150,7 @@ Make targeted find/replace edits on the current content rather than rewriting th
 - Sponsor: **Medicuro** banner (media ID 3310), linked to https://medicuro.ca/.
   Oct 20–21, 2026 videos were sponsored by **Amplifon** (banner media ID 3444, shown at 316px wide, linked to https://www.amplifon.com/).
   **Nov 16–22, 2026: Total Snow Solutions** (banner media ID 3963, 728x90, linked to https://totalsnowsolutions.ca/pages/request-a-quote).
-  **Nov 23 – Dec 4, 2026: Amplifon** (Eddie, Nov 24: their last Evening Forecast week is Nov 30 to Dec 4, so it ends Fri Dec 4; banner media 3444 at 316px). Their 8 weeks of app ads actually started Oct 18 late evening in Ad Manager (first full day Oct 19), not Oct 5 or Oct 12 as in Jeff's plan, so 8 weeks runs to Dec 13, which is what's booked (7-day page Dec 1–13).
+  **Nov 23 – Dec 4, 2026: Amplifon** (Eddie, Nov 24: their last Evening Forecast week is Nov 30 to Dec 4, so it ends Fri Dec 4; banner media 3444 at 316px); website Evening Forecast sponsor slot: GAM line 7510121435 "Amplifon Evening Forecast Web Dec 3-6, 2026" in order 4227299513, their Morning Briefing creatives, added Dec 3 with Eddie's OK; the slot was empty Nov 23 to Dec 2). Their 8 weeks of app ads actually started Oct 18 late evening in Ad Manager (first full day Oct 19), not Oct 5 or Oct 12 as in Jeff's plan, so 8 weeks runs to Dec 13, which is what's booked (7-day page Dec 1–13).
   **Dec 7–13, 2026: Essence Medical** (banner media 4328, 728x90, linked to https://www.essencemedicalnl.ca/; GAM line 7508749144 fills the evening_forecast_sponsor slot).
   Use whichever sponsor Eddie's video names; ask if unsure.
 - Featured image = the YouTube thumbnail Eddie sends.
