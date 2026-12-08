@@ -103,7 +103,7 @@ Private claude.ai page https://claude.ai/artifact/727Td5psiRJRZMB3SJc2Lv (slug `
 posts, Facebook, YouTube, yesterday's audience, ads today/this week, TV loop lights, scheduled jobs, plus a chat. "Ask" answers from the
 snapshot (`sample`, read-only); "Send job to Claude" posts a comment that wakes THIS session (`comments.sendToClaude`). Reply in the comment
 thread and put results as cards in db collection `feed` (doc fields: title, status pending|done|failed|info, text, img (`/_blob/` asset or
-https), links [{label,url}], t unix seconds). A `pending` card shows Approve / Change it buttons, which send "APPROVE card <id> (...)" or
+https), links [{label,url}], t unix seconds, and for anything going to Facebook `fb` {page, when, caption, img, comment?}: the card then shows a Facebook-style preview of exactly what will post, with my notes in a separate "Claude's notes (not posted)" box; Eddie, Dec 8: he must see the post itself, not mixed notes). Uploaded images need the `assets` capability (declared) and `upload_asset`. A `pending` card shows Approve / Change it buttons, which send "APPROVE card <id> (...)" or
 "CHANGE card <id> (...): ..." back here: only then do the public action. Data: doc `snap/current` {data: snapshot} built by
 `tools/control_room_snapshot.py`; scheduled task "Sheerr Control Room data refresh" (trig_01SmbEe982Sz5nNFHLGEC93W, hourly at :23) runs
 `/home/user/control-room-data/refresh.sh` and writes it with db_write_files (version kept in `snap.version`).
