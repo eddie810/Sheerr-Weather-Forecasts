@@ -1,0 +1,152 @@
+"""Snapshot for the Sheerr Control Room page (claude.ai artifact).
+
+  python3 tools/control_room_snapshot.py out.json [triggers.json]
+
+Reads the website's own endpoints (admin ones with $SW_WP_AUTH) and writes one JSON document that the
+page shows: storm status, posts, social, ads today/tomorrow, TV loops, website numbers. Keys never leave the
+site; the page only gets this summary. Every section carries ok/error so a broken source shows as red.
+"""
+import base64, json, os, sys, time, urllib.request, re, html
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+B = 'https://sheerrweather.ca/wp-json'
+NL = ZoneInfo('America/St_Johns')
+AUTH = {'Authorization': 'Basic ' + os.environ['SW_WP_AUTH']}
+
+
+def get(path, auth=False, timeout=60, raw=False):
+    url = path if path.startswith('http') else B + path
+    req = urllib.request.Request(url, headers={**(AUTH if auth else {}), 'User-Agent': 'SheerrControlRoom/1'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        body = r.read().decode('utf-8', 'replace')
+    return body if raw else json.loads(body)
+
+
+def safe(fn):
+    try:
+        return {'ok': True, **fn()}
+    except Exception as e:  # a broken source shows as red on the page
+        return {'ok': False, 'error': f'{type(e).__name__}: {e}'[:200]}
+
+
+now = datetime.now(NL)
+today, tomorrow = now.date().isoformat(), (now.date() + timedelta(days=1)).isoformat()
+
+
+def storm():
+    s = get('/sw-storm/v1/state', auth=True)
+    return {k: s.get(k) for k in ('on', 'colour', 'alerts', 'areas', 'mode', 'live', 'roads', 'schools', 't')}
+
+
+def schools():
+    r = get('/sw-tv/v1/roads')
+    out = []
+    for g in r.get('schools') or []:
+        out.append({'status': g['status'], 'type': g['type'], 'count': len(g['items']),
+                    'towns': sorted({re.sub(r'(, NL)+$', '', i.get('loc') or i['name']) for i in g['items']})})
+    return {'groups': out, 'time': r.get('schools_time'), 'closures': len(r.get('closures') or []),
+            'problems': len(r.get('problems') or []),
+            'closure_list': [c.get('title') or c.get('road') or c.get('desc', '')[:80] for c in (r.get('closures') or [])][:8],
+            'regions': r.get('regions'), 'wreckhouse': r.get('wreckhouse')}
+
+
+def posts():
+    ps = get('/wp/v2/posts?status=publish,draft,future&per_page=10&context=edit&_fields=id,status,date,date_gmt,modified,modified_gmt,title,link,categories,featured_media', auth=True)
+    out = []
+    for p in ps:
+        kind = 'Morning Briefing' if 3 in p['categories'] else 'Evening Forecast' if 4 in p['categories'] else 'Post'
+        out.append({'id': p['id'], 'status': p['status'], 'date': (p['date_gmt'] + 'Z') if p.get('date_gmt') else p['date'], 'modified': (p['modified_gmt'] + 'Z') if p.get('modified_gmt') else p['modified'],
+                    'title': html.unescape(p['title']['raw']), 'link': p['link'], 'kind': kind,
+                    'edit': f"https://sheerrweather.ca/wp-admin/post.php?post={p['id']}&action=edit"})
+    return {'list': out}
+
+
+def facebook():
+    ps = get('/sw-fb/v1/posts?limit=8', auth=True)
+    return {'list': [{'id': p['id'], 'text': (p.get('message') or '')[:220], 'time': p['created_time'],
+                      'url': p.get('permalink_url') or ('https://www.facebook.com/' + p['id'])} for p in ps]}
+
+
+def youtube():
+    x = get('https://www.youtube.com/feeds/videos.xml?channel_id=UCx20u4KYgqx3XGLuBm1Uabw', raw=True)
+    vids = []
+    for e in re.findall(r'<entry>(.*?)</entry>', x, re.S)[:6]:
+        vid = re.search(r'<yt:videoId>(.*?)</yt:videoId>', e).group(1)
+        vids.append({'id': vid, 'title': html.unescape(re.search(r'<title>(.*?)</title>', e).group(1)),
+                     'time': re.search(r'<published>(.*?)</published>', e).group(1),
+                     'views': int((re.search(r'views="(\d+)"', e) or [0, 0])[1]),
+                     'url': f'https://www.youtube.com/watch?v={vid}'})
+    return {'list': vids}
+
+
+def stats():
+    d = get(f'/sw-stats/v1/day?date={(now.date() - timedelta(days=1)).isoformat()}', auth=True, timeout=90)
+    return {k: d.get(k) for k in ('label', 'web', 'app', 'fb', 'ads', 'asof')}
+
+
+def n(x):
+    return len(x) if isinstance(x, (list, dict)) else (x or 0)
+
+
+def tv():
+    rows = []
+    def add(key, name, url, feed, check):
+        try:
+            d = get(feed)
+            ok, note, upd = check(d)
+            loop = d.get('loop_seconds')
+        except Exception as e:
+            ok, note, upd, loop = False, f'{type(e).__name__}', None, None
+        rows.append({'key': key, 'name': name, 'url': url, 'ok': ok, 'note': note, 'updated': upd, 'loop': loop})
+    nowt = time.time()
+    add('alerts', 'Alerts + Wreckhouse', 'https://sheerrweather.ca/tv/loop/', '/sw-tv/v1/data',
+        lambda d: (bool(d.get('ok')), f"{n(d.get('alerts'))} alert slides", d.get('time')))
+    add('precip', 'Rain / snow / ice', 'https://sheerrweather.ca/tv/precip/', '/sw-tv/v1/precip',
+        lambda d: (bool(d.get('ok')) and not d.get('stale'), 'stale, waiting for rebuild' if d.get('stale') else f"{n(d.get('slides'))} maps", d.get('updated')))
+    add('charts', '24-hour charts', 'https://sheerrweather.ca/tv/charts/', '/sw-tv/v1/charts',
+        lambda d: (nowt - (d.get('updated') or 0) < 5 * 3600, f"{n(d.get('towns'))} towns", d.get('updated')))
+    add('regions', 'Regional forecasts', 'https://sheerrweather.ca/tv/regions/', '/sw-tv/v1/regions',
+        lambda d: (bool(d.get('ok')) and n(d.get('regions')) >= 10, f"{n(d.get('regions'))} regions", d.get('updated')))
+    add('roads', 'Road conditions', 'https://sheerrweather.ca/tv/roads/', '/sw-tv/v1/roads-loop',
+        lambda d: ((d.get('slides') or 0) > 0, f"{d.get('slides')} slides", None))
+    add('parades', 'Parade forecasts', 'https://sheerrweather.ca/tv/parades/', '/sw-tv/v1/parades',
+        lambda d: (True, f"{n(d.get('slides'))} parades", None))
+    return {'list': rows}
+
+
+def ads():
+    d = get('/sw-ads/v1/data', auth=True, timeout=90)
+    units = d['units']
+    def day(dd):
+        spots = {}
+        for l in d['gam']:
+            if 'peak' in l['name'].lower() or l['status'] == 'PAUSED':
+                continue
+            if l['start'][:10] <= dd <= (l['end'] or '9999')[:10]:
+                for s in sorted({units.get(u, {}).get('spot', '?') for u in l['units']}):
+                    if s == '?':
+                        continue
+                    spots.setdefault(s, []).append({'who': l['advertiser'], 'share': l['share']})
+        return [{'spot': s, 'who': v} for s, v in sorted(spots.items())]
+    week = (now.date() + timedelta(days=7)).isoformat()
+    changes = []
+    for l in d['gam']:
+        if 'peak' in l['name'].lower():
+            continue
+        s, e = l['start'][:10], (l['end'] or '')[:10]
+        if today <= s <= week:
+            changes.append({'date': s, 'what': 'starts', 'who': l['advertiser'], 'name': l['name']})
+        if e and today <= e <= week:
+            changes.append({'date': e, 'what': 'ends', 'who': l['advertiser'], 'name': l['name']})
+    return {'today': day(today), 'tomorrow': day(tomorrow), 'week': sorted(changes, key=lambda c: c['date']),
+            'planner': 'https://claude.ai/artifact/Qv7ZDNyeQMGX5DaBvqBSvd'}
+
+
+snap = {'built': int(time.time()), 'built_nl': now.strftime('%a %b %-d, %-I:%M %p'),
+        'storm': safe(storm), 'schools': safe(schools), 'posts': safe(posts), 'facebook': safe(facebook),
+        'youtube': safe(youtube), 'stats': safe(stats), 'tv': safe(tv), 'ads': safe(ads)}
+if len(sys.argv) > 2 and os.path.exists(sys.argv[2]):
+    snap['tasks'] = {'ok': True, 'list': json.load(open(sys.argv[2]))}
+json.dump(snap, open(sys.argv[1], 'w'), ensure_ascii=False)
+print(json.dumps({k: (v.get('ok') if isinstance(v, dict) else v) for k, v in snap.items()}), os.path.getsize(sys.argv[1]), 'bytes')

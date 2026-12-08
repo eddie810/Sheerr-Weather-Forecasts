@@ -98,6 +98,16 @@ from `GET /wp-json/sw-stats/v1/tops?start=&end=`); upload each as an asset and p
 Yesterday / 7 days / 28 days switch (`dash/params` period, default 28).
 A scheduled task refreshes it every morning at 6:47 AM NL time. The snapshot stops (and the dashboard goes stale) if any source errors, e.g. an expired YouTube connection (Settings → General → YouTube Connect).
 
+### Sheerr Control Room (Dec 8, 2026)
+Private claude.ai page https://claude.ai/artifact/727Td5psiRJRZMB3SJc2Lv (slug `30be8e65-2ee7-4ff8-a4b4-17a09eadf14f`): storm mode, schools, roads,
+posts, Facebook, YouTube, yesterday's audience, ads today/this week, TV loop lights, scheduled jobs, plus a chat. "Ask" answers from the
+snapshot (`sample`, read-only); "Send job to Claude" posts a comment that wakes THIS session (`comments.sendToClaude`). Reply in the comment
+thread and put results as cards in db collection `feed` (doc fields: title, status pending|done|failed|info, text, img (`/_blob/` asset or
+https), links [{label,url}], t unix seconds). A `pending` card shows Approve / Change it buttons, which send "APPROVE card <id> (...)" or
+"CHANGE card <id> (...): ..." back here: only then do the public action. Data: doc `snap/current` {data: snapshot} built by
+`tools/control_room_snapshot.py`; scheduled task "Sheerr Control Room data refresh" (trig_01SmbEe982Sz5nNFHLGEC93W, hourly at :23) runs
+`/home/user/control-room-data/refresh.sh` and writes it with db_write_files (version kept in `snap.version`).
+
 ## Graphics (maps for posts)
 
 **Videos are only ever 9:16 or 16:9, nothing in between** (Eddie, Nov 17, 2026). Images can be any size.
