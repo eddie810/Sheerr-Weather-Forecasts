@@ -180,6 +180,7 @@ Always write **Grand Falls-Windsor** in full, never "Grand Falls" (Eddie, Nov 9,
 Temperatures always as numbers with the degree symbol: "-7°", "1°", "3° to 7°", never "minus 7" or "1 degree" (posts, captions, app alerts).
 Quote Environment Canada warning details exactly (areas, gusts, timing).
 **Alert/storm post link comments point to Eddie's own pages, never Environment Canada** (Eddie, Nov 30, 2026): https://sheerrweather.ca/alerts/ and /storm-centre/ (+ /road-cams/). (On Nov 29–30 the earlier comments that linked to weather.gc.ca disappeared from Facebook.)
+**School closure posts (Eddie, Dec 8, 2026): list every closed / delayed school in the post text itself, not only in the image** (grouped by town; graphics repo `graphics/school-closures`: `build.py` writes the image data + `list.txt` for the caption; NLSchools list via `https://www.nlschools.ca/schools/generated/schoolstatus.html`, see snippet 18). Include the "other status" schools too.
 **Road, alert and storm posts on social media start with the date and time** (e.g. `🚨 Road update · Sunday, Nov. 29 · 8:40 AM`), Eddie, Nov 29, 2026.
 
 ## YouTube
