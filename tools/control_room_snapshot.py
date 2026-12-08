@@ -39,6 +39,24 @@ def storm():
     return {k: s.get(k) for k in ('on', 'colour', 'alerts', 'areas', 'mode', 'live', 'roads', 'schools', 't')}
 
 
+def alerts():
+    """Every Environment Canada bulletin in effect for NL, one entry per bulletin with all its areas."""
+    d = get('/sw-tv/v1/data')
+    groups = {}
+    order = {'warning': 0, 'watch': 1, 'advisory': 2, 'statement': 3}
+    for a in d.get('alerts') or []:
+        text = re.split(r'\n\s*Please continue to monitor', a.get('text') or '')[0].strip()
+        k = (a.get('name'), text)
+        g = groups.setdefault(k, {'name': (a.get('name') or '').capitalize(), 'type': a.get('type'),
+                                  'colour': a.get('risk') or ('grey' if a.get('type') == 'statement' else 'yellow'),
+                                  'areas': [], 'lede': a.get('lede'), 'text': text,
+                                  'issued': a.get('issued'), 'end': a.get('end')})
+        if a.get('area') and a['area'] not in g['areas']:
+            g['areas'].append(a['area'])
+    lst = sorted(groups.values(), key=lambda g: (order.get(g['type'], 9), g['name']))
+    return {'list': lst, 'time': d.get('time')}
+
+
 def schools():
     r = get('/sw-tv/v1/roads')
     out = []
@@ -144,7 +162,7 @@ def ads():
 
 
 snap = {'built': int(time.time()), 'built_nl': now.strftime('%a %b %-d, %-I:%M %p'),
-        'storm': safe(storm), 'schools': safe(schools), 'posts': safe(posts), 'facebook': safe(facebook),
+        'storm': safe(storm), 'alerts': safe(alerts), 'schools': safe(schools), 'posts': safe(posts), 'facebook': safe(facebook),
         'youtube': safe(youtube), 'stats': safe(stats), 'tv': safe(tv), 'ads': safe(ads)}
 if len(sys.argv) > 2 and os.path.exists(sys.argv[2]):
     snap['tasks'] = {'ok': True, 'list': json.load(open(sys.argv[2]))}
