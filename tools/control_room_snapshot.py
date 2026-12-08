@@ -66,6 +66,8 @@ def schools():
     return {'groups': out, 'time': r.get('schools_time'), 'closures': len(r.get('closures') or []),
             'problems': len(r.get('problems') or []),
             'closure_list': [c.get('title') or c.get('road') or c.get('desc', '')[:80] for c in (r.get('closures') or [])][:8],
+            'closure_items': [{'label': c.get('label'), 'road': c.get('road'), 'text': c.get('text')} for c in (r.get('closures') or [])],
+            'problem_list': [{k: p.get(k) for k in ('region', 'road', 'where', 'cond', 'cls')} for p in (r.get('problems') or [])],
             'regions': r.get('regions'), 'wreckhouse': r.get('wreckhouse')}
 
 
