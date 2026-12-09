@@ -110,7 +110,7 @@ https), links [{label,url}], t unix seconds, and for anything going to Facebook 
 
 ## Graphics (maps for posts)
 
-**Videos are only ever 9:16 or 16:9, nothing in between** (Eddie, Nov 17, 2026). Images can be any size.
+**Videos are only ever 9:16 or 16:9, nothing in between** (Eddie, Nov 17, 2026). **When making both, render the 16:9 version first** (Eddie, Dec 9, 2026). Images can be any size.
 
 All Sheerr Weather maps, charts, alert graphics and videos live in the repo **`eddie810/-sheerr-weather-voice`**
 (Eddie's Mac: `/Users/es/sheerr-graphics`; branch `claude/merge-cloud-maps` merged the cloud MAP MAKER copy on Nov 1, 2026).
