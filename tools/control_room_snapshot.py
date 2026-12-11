@@ -163,10 +163,36 @@ def ads():
             'planner': 'https://claude.ai/artifact/Qv7ZDNyeQMGX5DaBvqBSvd'}
 
 
+def next_run(t):
+    """Fill in 'next' (ISO UTC) for a repeating job from its 'cron' ("M H * * *", hour field *, */N, A-B/N or A,B; 'tz' optional)."""
+    c = t.get('cron')
+    if not c:
+        return t
+    from datetime import datetime, timedelta, timezone
+    from zoneinfo import ZoneInfo
+    m, h = c.split()[:2]
+    def hours(f):
+        if f == '*':
+            return set(range(24))
+        if '/' in f:
+            r, n = f.split('/')
+            a, b = (0, 23) if r == '*' else map(int, r.split('-'))
+            return set(range(a, b + 1, int(n)))
+        return {int(x) for x in f.split(',')}
+    hs, mm = hours(h), int(m)
+    tz = ZoneInfo(t.get('tz', 'UTC'))
+    x = datetime.now(tz).replace(second=0, microsecond=0) + timedelta(minutes=1)
+    for _ in range(48 * 60):
+        if x.minute == mm and x.hour in hs:
+            break
+        x += timedelta(minutes=1)
+    return dict(t, next=x.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))
+
+
 snap = {'built': int(time.time()), 'built_nl': now.strftime('%a %b %-d, %-I:%M %p'),
         'storm': safe(storm), 'alerts': safe(alerts), 'schools': safe(schools), 'posts': safe(posts), 'facebook': safe(facebook),
         'youtube': safe(youtube), 'stats': safe(stats), 'tv': safe(tv), 'ads': safe(ads)}
 if len(sys.argv) > 2 and os.path.exists(sys.argv[2]):
-    snap['tasks'] = {'ok': True, 'list': json.load(open(sys.argv[2]))}
+    snap['tasks'] = {'ok': True, 'list': [next_run(t) for t in json.load(open(sys.argv[2]))]}
 json.dump(snap, open(sys.argv[1], 'w'), ensure_ascii=False)
 print(json.dumps({k: (v.get('ok') if isinstance(v, dict) else v) for k, v in snap.items()}), os.path.getsize(sys.argv[1]), 'bytes')
