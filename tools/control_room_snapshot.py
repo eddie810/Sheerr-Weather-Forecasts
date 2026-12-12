@@ -88,7 +88,26 @@ def facebook():
                       'url': p.get('permalink_url') or ('https://www.facebook.com/' + p['id'])} for p in ps]}
 
 
+def yt_api(path, params):
+    req = urllib.request.Request(B + '/sw-yt/v1/data', data=json.dumps({'path': path, 'params': params}).encode(),
+                                 headers={**AUTH, 'Content-Type': 'application/json', 'User-Agent': 'SheerrControlRoom/1'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+
 def youtube():
+    # The site's YouTube Data API relay first (youtube.com's RSS feed returns 503 to cloud containers at times), RSS as fallback.
+    try:
+        s = yt_api('search', {'part': 'snippet', 'forMine': 'true', 'type': 'video', 'order': 'date', 'maxResults': '6'})
+        s = s.get('data', s)
+        ids = [i['id']['videoId'] for i in s['items']]
+        st = yt_api('videos', {'part': 'statistics', 'id': ','.join(ids)})
+        st = {v['id']: int(v.get('statistics', {}).get('viewCount', 0)) for v in st.get('data', st).get('items', [])}
+        return {'list': [{'id': i['id']['videoId'], 'title': html.unescape(i['snippet']['title']), 'time': i['snippet']['publishedAt'],
+                          'views': st.get(i['id']['videoId'], 0), 'url': 'https://www.youtube.com/watch?v=' + i['id']['videoId']}
+                         for i in s['items']]}
+    except Exception:
+        pass
     x = get('https://www.youtube.com/feeds/videos.xml?channel_id=UCx20u4KYgqx3XGLuBm1Uabw', raw=True)
     vids = []
     for e in re.findall(r'<entry>(.*?)</entry>', x, re.S)[:6]:
