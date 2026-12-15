@@ -134,7 +134,7 @@ them to WP media and place them in the post. In this cloud environment the Mapbo
 
 ## Blog posts
 
-Always save as **draft** unless Eddie says publish/schedule. Show him what you wrote and flag guesses.
+Always save as **draft** and **never publish or schedule a post until Eddie has seen it and approved it** (Eddie, Dec 15, 2026: the Dec 15 Morning Briefing was set to publish at 5 AM from his "schedule the blog post update to run at 4:30" before he had seen it; that meant run the writing job at 4:30, not publish). Scheduled jobs that write posts leave them as drafts and message Eddie. Show him what you wrote and flag guesses.
 
 **Build posts from normal editor blocks** (`wp:paragraph`, `wp:heading`, `wp:list`/`wp:list-item`, `wp:image`,
 `wp:separator`, `wp:embed`), **never Custom HTML (`wp:html`) blocks**, so Eddie can edit the text in the visual
