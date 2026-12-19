@@ -208,7 +208,7 @@ Quote Environment Canada warning details exactly (areas, gusts, timing).
 **Alert graphics posted to Facebook: links only in the comments, none in the post text** (Eddie, Dec 15, 2026).
 **Never post anything to Facebook (or any social channel) until Eddie says "post" for that exact post** (Eddie, Dec 15, 2026, said twice): make the graphic, show it with the caption, then wait. A request like "post that warning" still means show it first and wait for his "post".
 **Alert names are capitalized in captions and posts**: "Freezing Rain Warning", "Snowfall Warning", "Rainfall Warning", "Special Weather Statement" (Eddie, Dec 15, 2026).
-**Road, alert and storm posts on social media start with the date and time** (e.g. `🚨 Road update · Sunday, Nov. 29 · 8:40 AM`), Eddie, Nov 29, 2026.
+**Road, alert and storm posts on social media start with the date and time** (e.g. `🚨 Road update · Sunday, Nov. 29 · 8:40 AM`), Eddie, Nov 29, 2026. **Every social post's date includes the year** (Eddie, Dec 19, 2026: "the date needs to be added to any posts, and I mean the year as well"), e.g. `🚨 Storm update · Saturday, Dec. 19, 2026`. Snippet 42 can now fix a published Facebook post's text: `POST /wp-json/sw-fb/v1/post/<id>/edit` {message}; X posts can't be edited.
 
 ## YouTube
 Channel @EddieSheerr (`UCx20u4KYgqx3XGLuBm1Uabw`), forecasts playlist "Sheerr Weather"
