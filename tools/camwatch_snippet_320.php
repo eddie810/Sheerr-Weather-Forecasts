@@ -5,7 +5,7 @@
  * Admin: POST /wp-json/sw-camwatch/v1/set {t, summary, rated, picks:[{name, reg, score 1-5, label, why, img (base64 jpg)}]}
  *        (empty picks = clear). GET /wp-json/sw-camwatch/v1/state (public).
  * Writes the static file uploads/sw-cache/camwatch.json + images uploads/sw-cache/camwatch/, which the
- * Storm Centre page reads by JS (cached pages pick it up; hidden when older than 75 min). Kill switch SW_CAMWATCH.
+ * Storm Centre page reads by JS (cached pages pick it up; hidden when older than 100 min). Kill switch SW_CAMWATCH.
  */
 if ( ! defined( 'SW_CAMWATCH' ) ) define( 'SW_CAMWATCH', true );
 
@@ -110,7 +110,7 @@ add_action( 'wp_footer', function () {
  function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
  function ago(t){var m=Math.round((Date.now()/1000-t)/60);return m<2?'just now':m+' min ago';}
  function draw(d){
-  if(!d||!d.t||!d.picks||!d.picks.length||Date.now()/1000-d.t>75*60){sec.hidden=true;return;}
+  if(!d||!d.t||!d.picks||!d.picks.length||Date.now()/1000-d.t>100*60){sec.hidden=true;return;}
   document.getElementById('st-cw-sum').textContent=d.summary||'';
   var h='';
   d.picks.forEach(function(p,i){
