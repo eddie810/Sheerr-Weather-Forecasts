@@ -103,6 +103,8 @@ WordPress site, not the Python code in this repo. Write to Eddie in plain langua
 
 **TV pages and the playout (Dec 10, 2026):** Eddie's playout server opens each /tv/ page fresh for its turn, so a page that gets no data on its first request shows blank for the whole turn. Roads (193) stayed blank for good and the alert loop (171) waited 2 min; now 171, 172, 174 and 193 retry every 3 s until the first data arrives (tested: 2 failed requests, page draws in ~8 s; 273 conditions recovers in ~12 s). Any new TV page must do the same. Backups: scratchpad `s171_backup_dec10b.json`, `s172_backup_dec10.json`, `s174_backup_dec10.json`, `s193/backup_dec10.json`.
 
+**Bunny CDN for TV storm page pictures (Dec 21, 2026, Eddie: limit website hits):** pull zone `sheerr-tv-cache` (id 7239573, https://sheerr-tv-cache.b-cdn.net, origin https://sheerrweather.ca with OriginHostHeader sheerrweather.ca (without it Bunny got 502), CORS on png/jpg/json, edge cache 1 day, edge rule blocks everything outside `/wp-content/uploads/sw-cache/`). Snippet 287 (/tv/storm/) rewrites sw-cache URLs to it in `img()`/`J()` (`cdn()`), falling back to the site if Bunny fails: one play went from ~580 site requests to 8. The pictures are still made by WordPress (snippet 285); later plan: a Bunny Magic Container makes them straight into Bunny storage, plus wind contours. Bunny account key in env `BUNNY_API_KEY`. Backup: scratchpad `tvstorm/s287_backup_dec21.json`.
+
 ### Claude dashboard
 "Sheerr Weather Audience" on claude.ai (https://claude.ai/artifact/3gv4M658YNsnyBcT5cR3Mv, Dashboard type): a snapshot of the
 Sheerr Stats numbers (finished days only). `python3 tools/claude_dashboard_snapshot.py <dir>` writes its seven JSON files
