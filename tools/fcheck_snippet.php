@@ -109,9 +109,9 @@ const VARS=[
  {k:'hi',n:'High',u:'°',o:'hi'},{k:'lo',n:'Low',u:'°',o:'lo'},
  {k:'pr',n:'Rain + melted snow',u:' mm',o:'pr',wet:1},
  {k:'sn',n:'Snow (rough)',u:' cm',o:'snd',snow:1},
- {k:'g',n:'Peak gust (model max-gust field)',u:' km/h',o:'g'},
+ {k:'g',n:'Peak gust (max-gust field, runs high)',u:' km/h',o:'g'},
  {k:'gi',n:'Peak gust (regular gust field)',u:' km/h',o:'g'},
- {k:'gw',n:'Peak gust, windy days',u:' km/h',o:'g',windy:1}];
+ {k:'gw',n:'Peak gust, windy days (regular field)',u:' km/h',o:'g',windy:1}];
 let D=null,lead=0;
 const $=s=>document.querySelector('#swfck '+s);
 const iso=d=>d.toISOString().slice(0,10);
@@ -131,7 +131,7 @@ function fcv(src,day,pi,key,L){
  const issued=addD(day,-L),f=(D.fc[issued]||{}),s=(f.src||{})[src];if(!s)return null;
  const ix=(f.places||[]).indexOf(pi);if(ix<0)return null;
  const ld=(s.leads||{})[L];if(!ld)return null;
- let k=key==='gw'?'g':key;
+ let k=key==='gw'?'gi':key;
  if(src==='twc'){if(k==='gi')k='g';if(key==='sn'){const a=(ld.snc||[])[ix];return a==null?null:+a}}
  if(src==='twc'&&L===0&&(k==='g'))return null;   // TWC's "today" gust only covers part of the day
  const a=(ld[k]||[])[ix];if(a==null)return null;

@@ -454,13 +454,14 @@ def score(frm=None, to=None, lead="0"):
                 iss = (date.fromisoformat(day) - timedelta(days=L)).isoformat()
                 f = D["fc"].get(iss, {}); sv = f.get("src", {}).get(src)
                 if not sv: continue
-                ld = sv["leads"].get(str(L)) or sv["leads"].get(L)
+                lv = sv["leads"]   # PHP returns {"0":..,"1":..} as a list
+                ld = (lv[L] if L < len(lv) else None) if isinstance(lv, list) else (lv.get(str(L)) or lv.get(L))
                 if not ld: continue
                 for pi in ob["places"]:
                     o = ob["obs"].get(pi, {}).get(ok)
                     if pi not in f["places"]: continue
                     ix = f["places"].index(pi)
-                    kk = "g" if k == "gw" else k
+                    kk = "gi" if k == "gw" else k
                     if src == "twc":
                         if kk == "gi": kk = "g"
                         if k == "sn": kk = "snc"
