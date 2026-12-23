@@ -81,7 +81,7 @@ function sw_fck_page() {
 <div id="swf-score"></div>
 <h2>By place <select id="swf-var"></select></h2>
 <div id="swf-place"></div>
-<h2>Day by day <select id="swf-day"></select></h2>
+<h2>Day by day: actual vs forecast <select id="swf-day"></select> <select id="swf-dvar"></select></h2>
 <div id="swf-days"></div>
 <p class="swf-foot">Forecasts: TWC (fetched each morning), HRDPS 2.5 km (to 48 h, so only "the evening before"), RDPS 10 km and GDPS 15 km (the 00Z runs, 8:30 PM NST the evening before). Days are NL calendar days. Readings: ECCC SWOB hourly reports, airport gusts also from METARs. Snow is rough: it's the rise in each station's snow-depth sensor (settling, melting and drifting make it run low), compared with the model's snow at 10:1. Precipitation is scored only on days when something fell or was forecast (1 mm+); gust "windy days" are days with 70 km/h+ measured.</p>
 </div>
@@ -150,7 +150,7 @@ function pairs(v,src,filter){
  return out;
 }
 function stats(p,v){if(!p.length)return null;let ae=0,b=0,sf=0,so=0;for(const[f,o]of p){ae+=Math.abs(f-o);b+=f-o;sf+=f;so+=o}
- return{n:p.length,mae:ae/p.length,bias:b/p.length,ratio:so>0?sf/so:null}}
+ return{n:p.length,mae:ae/p.length,bias:b/p.length,sf,so,ratio:so>0?sf/so:null}}
 const r1=x=>Math.abs(x)>=10?Math.round(x):Math.round(x*10)/10;
 function cell(s,v,best){
  if(!s)return'<td>–</td>';
@@ -171,28 +171,33 @@ function draw(){
  // by place
  const vs=$('#swf-var');if(!vs.options.length)vs.innerHTML=VARS.map(v=>`<option value="${v.k}">${v.n}</option>`).join('');
  const v=VARS.find(x=>x.k===vs.value)||VARS[0],names=(D.meta||{}).names||{},reg=$('#swf-reg').value;
- h='<table><tr><th class="l">Place</th><th class="l">Area</th>'+SRC.map(s=>`<th>${s[1]}</th>`).join('')+'</tr>';
+ h='<table><tr><th class="l">Place</th><th class="l">Area</th><th>Actual<span class="n">average</span></th>'+SRC.map(s=>`<th>${s[1]}<span class="n">avg forecast · avg miss</span></th>`).join('')+'</tr>';
  for(const pi of ((D.meta||{}).places||[])){
   const nm=names[pi]||{name:pi,region:''};if(reg&&nm.region!==reg)continue;
   const row=SRC.map(([s])=>stats(pairs(v,s,pi),v));let b=-1;row.forEach((x,i)=>{if(x&&x.n>=2&&(b<0||x.mae<row[b].mae))b=i});
-  h+=`<tr><td class="l">${nm.name}</td><td class="l">${nm.region}</td>`+row.map((x,i)=>cell(x,v,i===b)).join('')+'</tr>';
+  let mo=null;{let t=0,c=0;for(const day of Object.keys(D.obs)){const o=obv(day,pi,v);if(o!=null&&!(v.windy&&o<70)){t+=o;c++}}if(c)mo=t/c}
+  h+=`<tr><td class="l">${nm.name}</td><td class="l">${nm.region}</td><td><b>${mo==null?'–':r1(mo)+v.u}</b></td>`+row.map((x,i)=>x?`<td class="${i===b?'best':''}">${r1(x.sf/x.n)}${v.u}<span class="n">misses by ${r1(x.mae)}${v.u} · ${x.n} days</span></td>`:'<td>–</td>').join('')+'</tr>';
  }
  $('#swf-place').innerHTML=h+'</table>';
  // day by day
  const ds=$('#swf-day'),days=Object.keys(D.obs).sort().reverse(),cd=ds.value;
  ds.innerHTML=days.map(d=>`<option${d===cd?' selected':''}>${d}</option>`).join('');
  const day=ds.value||days[0];if(!day){$('#swf-days').innerHTML='';return}
- h='<table><tr><th class="l">Place</th>'+VARS.filter(x=>!x.windy).map(x=>`<th>${x.n}<span class="n">measured · ${SRC.map(s=>s[0].toUpperCase()).join(' / ')}</span></th>`).join('')+'</tr>';
+ const dv=$('#swf-dvar');if(!dv.options.length)dv.innerHTML=VARS.filter(x=>!x.windy&&x.k!=='g').map(x=>`<option value="${x.k}">${x.n}</option>`).join('');
+ const x=VARS.find(q=>q.k===dv.value)||VARS[0];
+ h=`<table><tr><th class="l">Place</th><th>Actual</th>`+SRC.map(s=>`<th>${s[1]}<span class="n">forecast (miss)</span></th>`).join('')+'</tr>';
  for(const pi of (((D.obs[day]||{}).places)||[])){
   const nm=names[pi]||{name:pi};if(reg&&nm.region!==reg)continue;
-  h+=`<tr><td class="l">${nm.name}</td>`+VARS.filter(x=>!x.windy).map(x=>{const o=obv(day,pi,x);const fs=SRC.map(([s])=>{const f=fcv(s,day,pi,x.k,lead);return f==null?'–':r1(f)});
-   return`<td><b>${o==null?'–':r1(o)}</b><span class="n">${fs.join(' / ')}</span></td>`}).join('')+'</tr>';
+  const o=obv(day,pi,x),fs=SRC.map(([s])=>fcv(s,day,pi,x.k,lead));
+  let b=-1;if(o!=null)fs.forEach((f,i)=>{if(f!=null&&(b<0||Math.abs(f-o)<Math.abs(fs[b]-o)))b=i});
+  h+=`<tr><td class="l">${nm.name}</td><td><b style="font-size:15px">${o==null?'–':r1(o)+x.u}</b></td>`+fs.map((f,i)=>{if(f==null)return'<td>–</td>';
+   const d=o==null?null:f-o;return`<td class="${i===b?'best':''}">${r1(f)}${x.u}${d==null?'':`<span class="n">${d>=0?'+':'−'}${r1(Math.abs(d))}${x.u}</span>`}</td>`}).join('')+'</tr>';
  }
  $('#swf-days').innerHTML=h+'</table>';
 }
 document.querySelectorAll('#swfck .swf-q button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#swfck .swf-q button').forEach(x=>x.classList.toggle('on',x===b));setRange(+b.dataset.d)});
 document.querySelectorAll('#swfck .swf-l button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#swfck .swf-l button').forEach(x=>x.classList.toggle('on',x===b));lead=+b.dataset.l;draw()});
-$('#swf-from').onchange=$('#swf-to').onchange=load;$('#swf-reg').onchange=draw;$('#swf-var').onchange=draw;$('#swf-day').onchange=draw;
+$('#swf-from').onchange=$('#swf-to').onchange=load;$('#swf-reg').onchange=draw;$('#swf-var').onchange=draw;$('#swf-day').onchange=draw;$('#swf-dvar').onchange=draw;
 setRange(30);
 })();
 </script>
