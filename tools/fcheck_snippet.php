@@ -156,7 +156,7 @@ function cell(s,v,best){
  if(!s)return'<td>–</td>';
  let lean=(s.bias>=0?'+':'−')+r1(Math.abs(s.bias))+v.u;
  if((v.wet||v.snow)&&s.ratio!=null)lean=s.ratio>=1?`${Math.round((s.ratio-1)*100)}% too much`:`${Math.round((1-s.ratio)*100)}% too little`;
- return`<td class="${best?'best':''}">${r1(s.mae)}${v.u}<span class="n">leans ${lean} · ${s.n} days</span></td>`;
+ return`<td class="${best?'best':''}">${r1(s.mae)}${v.u}<span class="n">leans ${lean} · ${s.n} readings</span></td>`;
 }
 function draw(){
  if(!D)return;
