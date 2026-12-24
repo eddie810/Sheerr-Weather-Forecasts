@@ -575,7 +575,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#030817}
 #top .s{font:700 27px/1.1 'Barlow Condensed';letter-spacing:.1em;color:#FFDF85;text-transform:uppercase;margin-top:6px;text-shadow:0 2px 8px #000}
 .k{font:700 25px/1 'Barlow Condensed';letter-spacing:.09em;text-transform:uppercase;color:#FFDF85}
 #wx{position:absolute;right:40px;top:34px;width:372px;border-radius:18px;background:rgba(8,24,48,.88);border:2px solid rgba(255,255,255,.22);padding:18px 22px 14px;height:250px}
-#wx .p{font:800 36px/1 'Barlow Condensed';text-transform:uppercase;margin-top:7px;white-space:nowrap}
+#wx.sw .p,#wx.sw .r,#wx.sw #rate{animation:wxin .5s ease-out}@keyframes wxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#wx .p{font:800 36px/36px 'Barlow Condensed';text-transform:uppercase;margin-top:7px;white-space:nowrap}
 #wx .r{display:flex;align-items:center;gap:18px;margin-top:6px}
 #wt{font:800 78px/1 'Barlow Condensed'}
 #wd{font:600 24px/1.25 'Source Sans 3';color:#DCE9F4}
@@ -653,6 +654,7 @@ function rate(w){var p=(w.ph||'').toLowerCase(),g=w.g||w.ws||0;
  if(/fog|mist|haze/.test(p)||(w.vis!=null&&w.vis<2))return'🔴 Foggy! Rudolph’s nose is on high.';if(/rain|drizzle|shower/.test(p))return'☔ Soggy sleigh tonight!';
  if(/snow|flurr/.test(p))return'❄️ Perfect sleigh weather!';if(g>=45)return'🌬️ A little bumpy up there.';return'✨ Smooth flying!';}
 var WN={N:'north',S:'south',E:'east',W:'west',NE:'northeast',NW:'northwest',SE:'southeast',SW:'southwest',NNE:'north',ENE:'east',ESE:'east',SSE:'south',SSW:'south',WSW:'west',WNW:'west',NNW:'north'};
+var WXI=-1;
 function panel(S){var L=E[S.i],nx=E[S.i+1],inNL=S.t>=T0,n=inNL?Math.min(30,(L.nl<0?0:L.nl+1)):0,wi;
  if(S.ph==='pre'){set('v1','The North Pole');set('d1','Packing the sleigh');set('k2','Takes off in');set('v2',cd(E[0].t-S.t));set('d2','The reindeer are warming up');}
  else{set('v1',L.n);set('d1',(S.i?'Visited at ':'Took off at ')+tl(L.t,L.nl>=0&&isAST(L.ll)));
@@ -663,7 +665,10 @@ function panel(S){var L=E[S.i],nx=E[S.i+1],inNL=S.t>=T0,n=inNL?Math.min(30,(L.nl
  set('v3',Math.floor(gifts(S)+(inNL?PLN*617+n*2203:0)).toLocaleString('en-US'));set('d3',inNL?PLN.toLocaleString('en-US')+' N.L. places visited':'And counting!');
  if(!inNL){set('k4','Lands in Newfoundland');set('v4',cd(T0-S.t));set('d4','First stop: St. John’s, '+tl(T0));$('b4').style.display='none';}
  else{set('k4','N.L. stops');set('v4',n+' of 30');set('d4',n<30?'Last stop: Labrador City':'All done!');$('b4').style.display='';$('b4').firstChild.style.width=n/30*100+'%';}
- wi=!inNL?0:Math.max(0,S.ph==='fly'?nx.nl:L.nl);set('wp',NLD[wi][0]);var w=WX[wi];
+ if(!inNL||S.ph==='done'){wi=Math.floor(Date.now()/8000)%NLD.length;for(var z=0;z<NLD.length&&!WX[wi];z++)wi=(wi+1)%NLD.length;}/* before he lands: every stop's weather in turn, 8 s each */
+ else wi=Math.max(0,S.ph==='fly'?nx.nl:L.nl);
+ if(wi!==WXI){WXI=wi;var we=$('wx');we.classList.remove('sw');void we.offsetWidth;we.classList.add('sw');$('wp').style.fontSize=NLD[wi][0].length>19?'31px':'';}
+ set('wp',NLD[wi][0]);var w=WX[wi];
  if(w){set('wt',Math.round(w.t)+'°');$('wd').innerHTML=(w.ph||'')+'<br>Wind '+(w.ws?(WN[w.wd]||'')+' '+Math.round(w.ws)+'&nbsp;km/h':'calm');set('rate',rate(w));}
  set('ts','Newfoundland & Labrador · '+tl(S.t));}
 /* ---------- snow ---------- */
