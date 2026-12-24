@@ -433,7 +433,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060f;}
 (function(){
 var DATA_URL='%DATA%',TOKEN='%MBTOKEN%',TZ='America/St_Johns',W=1920,H=1080;
 var q=new URLSearchParams(location.search),stg=document.getElementById('stage'),SC=1,OX=0,OY=0;
-function fit(){var wr=document.getElementById('wrap'),vw=wr.clientWidth,vh=wr.clientHeight;SC=Math.min(vw/1920,vh/1080);OX=(vw-1920*SC)/2;OY=(vh-1080*SC)/2;stg.style.transform='translate('+OX+'px,'+OY+'px) scale('+SC+')';}
+function fit(){if(window.map&&window.PRset)return;var wr=document.getElementById('wrap'),vw=wr.clientWidth,vh=wr.clientHeight;SC=Math.min(vw/1920,vh/1080);OX=(vw-1920*SC)/2;OY=(vh-1080*SC)/2;stg.style.transform='translate('+OX+'px,'+OY+'px) scale('+SC+')';}
 fit();window.addEventListener('resize',fit);
 if(!window.mapboxgl||!mapboxgl.supported()){location.replace(location.pathname+'?flat=1'+(location.search?'&'+location.search.slice(1):''));return;}
 if(!TOKEN||TOKEN.charAt(0)==='%'){location.replace(location.pathname+'?flat=1');return;}
@@ -496,6 +496,7 @@ function panel(S){var stat,wh,sub,wi=null;
 
 mapboxgl.accessToken=TOKEN;
 var PR=Math.max(0.5,Math.min(1.5,(window.devicePixelRatio||1)*SC));
+try{Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){return PR;}});}catch(e){}
 function goFlat(){if(!/flat=1/.test(location.search))location.replace(location.pathname+'?flat=1'+(location.search?'&'+location.search.slice(1):''));}
 var map=new mapboxgl.Map({pixelRatio:PR,maxTileCacheSize:60,container:'map',style:'mapbox://styles/mapbox/standard-satellite',config:{basemap:{lightPreset:'night',showPlaceLabels:false,showPointOfInterestLabels:false,showRoadLabels:false,showTransitLabels:false}},
  center:[-58.5,51.2],zoom:5.2,pitch:50,bearing:0,interactive:false,attributionControl:true,fadeDuration:0,antialias:true,preserveDrawingBuffer:false});
