@@ -1,5 +1,6 @@
+<?php
 /**
- * Sheerr Santa Tracker (Dec 24, 2026, Eddie): https://sheerrweather.ca/tv/santa/ (1920x1080, never cached, noindex)
+ * Santa Tracker (Dec 24, 2026, Eddie): https://sheerrweather.ca/tv/santa/ (1920x1080, never cached, noindex)
  * 3D (CSS perspective) night map of NL; Santa follows midnight: St. John's first (7:00 PM NST), 5 min a stop, Lab City last.
  * Flying weather per stop = TWC observations/current (10-min transient sw_santa_wx, last good sw_santa_wx_last).
  * GET /wp-json/sw-tv/v1/santa, GET santa-loop[?format=text]. Page ?t=YYYY-MM-DDTHH:MM (NST) &speed=N to preview.
@@ -123,7 +124,7 @@ add_action( 'template_redirect', function () {
 function sw_santa_html() {
 	return <<<'SWSANTA'
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="loop-seconds" content="60">
-<title>Sheerr Santa Tracker</title>
+<title>Santa Tracker</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Source+Sans+3:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -202,7 +203,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060f;}
 <path d="M71 25q11-14 22 0z" fill="#c8202a"/><circle cx="66" cy="22" r="4" fill="#fff"/><rect x="70" y="23" width="24" height="5" rx="2" fill="#fff"/>
 </svg></div></div></div>
 <canvas id="snow" width="1920" height="1080"></canvas>
-<div id="top"><img src="https://sheerrweather.ca/wp-content/uploads/2026/09/sheerr-weather-logo-white.webp" alt=""><div><div class="t">Sheerr <b>Santa</b> Tracker</div><div class="s">Christmas Eve over Newfoundland &amp; Labrador</div></div></div>
+<div id="top"><img src="https://sheerrweather.ca/wp-content/uploads/2026/09/sheerr-weather-logo-white.webp" alt=""><div><div class="t"><b>Santa</b> Tracker</div><div class="s">Christmas Eve over Newfoundland &amp; Labrador</div></div></div>
 <div id="panel">
  <div class="k">Santa’s status</div><div id="stat">Loading…</div><div id="where">&nbsp;</div><div id="sub">&nbsp;</div>
  <div class="card"><div class="k" id="wk">Flying weather</div>
@@ -342,7 +343,7 @@ SWSANTA;
 function sw_santa_html3d() {
 	return <<<'SWSANTA3D'
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="loop-seconds" content="60">
-<title>Sheerr Santa Tracker</title>
+<title>Santa Tracker</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Source+Sans+3:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css" rel="stylesheet">
 <script src="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js"></script>
@@ -427,7 +428,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060f;}
 <path d="M72 30q10 18 20 0q-2 14-10 14q-8 0-10-14z" fill="#fff"/>
 <path d="M71 25q11-14 22 0z" fill="#c8202a"/><circle cx="66" cy="22" r="4" fill="#fff"/><rect x="70" y="23" width="24" height="5" rx="2" fill="#fff"/>
 </svg></div></div></div>
-<div id="top"><img src="https://sheerrweather.ca/wp-content/uploads/2026/09/sheerr-weather-logo-white.webp" alt=""><div><div class="t">Sheerr <b>Santa</b> Tracker</div><div class="s">Christmas Eve over Newfoundland &amp; Labrador</div></div></div>
+<div id="top"><img src="https://sheerrweather.ca/wp-content/uploads/2026/09/sheerr-weather-logo-white.webp" alt=""><div><div class="t"><b>Santa</b> Tracker</div><div class="s">Christmas Eve over Newfoundland &amp; Labrador</div></div></div>
 <div id="panel">
  <div class="k">Santa’s status</div><div id="stat">Loading…</div><div id="where">&nbsp;</div><div id="sub">&nbsp;</div>
  <div class="card"><div class="k" id="wk">Flying weather</div>
@@ -552,7 +553,7 @@ SWSANTA3D;
 function sw_santa_html_globe() {
 	return <<<'SWSANTAGLOBE'
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="loop-seconds" content="60">
-<title>Sheerr Santa Tracker</title>
+<title>Santa Tracker</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Source+Sans+3:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css" rel="stylesheet">
 <script src="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js"></script>
@@ -599,7 +600,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#030817}
 #foot{position:absolute;left:130px;bottom:5px;font:600 15px/1.2 'Source Sans 3';color:rgba(255,255,255,.75);text-shadow:0 1px 3px #000}
 </style></head><body><div id="wrap"><div id="stage">
 <div id="map"></div><div id="shade"></div><canvas id="s3" width="1040" height="740"></canvas><canvas id="snow" width="1920" height="1080"></canvas>
-<div id="top"><img src="https://sheerrweather.ca/wp-content/uploads/2026/09/sheerr-weather-logo-white.webp" alt=""><div><div class="t">Sheerr <b>Santa</b> Tracker</div><div class="s" id="ts">Newfoundland &amp; Labrador</div></div></div>
+<div id="top"><img src="https://sheerrweather.ca/wp-content/uploads/2026/09/sheerr-weather-logo-white.webp" alt=""><div><div class="t"><b>Santa</b> Tracker</div><div class="s" id="ts">Newfoundland &amp; Labrador</div></div></div>
 <div id="deer"><div class="k">The team</div></div>
 <div id="list"><div id="lh"><div class="k">Santa’s N.L. list</div><div class="c" id="lc">Loading…</div></div><div id="lv"><div id="lr"></div></div></div>
 <div id="wx"><div class="k">Santa’s flying weather</div><div class="p" id="wp">St. John’s</div><div class="r"><div id="wt">--</div><div id="wd"></div></div><div id="rate"></div></div>
