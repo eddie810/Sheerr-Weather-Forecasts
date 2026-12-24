@@ -1,10 +1,10 @@
 /**
  * Sheerr Santa Tracker (Dec 24, 2026, Eddie): https://sheerrweather.ca/tv/santa/ (1920x1080, never cached, noindex)
- * 3D (CSS perspective) night map of NL; Santa follows midnight: St. John's first (11:30 PM NST), 5 min a stop, Lab City last.
+ * 3D (CSS perspective) night map of NL; Santa follows midnight: St. John's first (7:00 PM NST), 5 min a stop, Lab City last.
  * Flying weather per stop = TWC observations/current (10-min transient sw_santa_wx, last good sw_santa_wx_last).
  * GET /wp-json/sw-tv/v1/santa, GET santa-loop[?format=text]. Page ?t=YYYY-MM-DDTHH:MM (NST) &speed=N to preview.
  * Since Dec 24, 2026 (Eddie: more like the NORAD tracker, for NL): sw_santa_html_globe() = Mapbox satellite globe + three.js sleigh and nine reindeer,
- * world run from 5:30 AM NST, NL run from 11:30 PM NST, list of ~1,600 NL places (uploads/sw-cache/santa-places.json, admin POST santa-places). ?old=1 = the first 3D page, ?flat=1 = no WebGL.
+ * world run from 5:30 AM NST, NL run from 7:00 PM NST (Eddie, Dec 24: earlier, so kids can watch), carols media 5141, list of ~1,600 NL places (uploads/sw-cache/santa-places.json, admin POST santa-places). ?old=1 = the first 3D page, ?flat=1 = no WebGL.
  * Our own fun tracker (route and times made up), not NORAD.
  */
 function sw_santa_stops() {
@@ -231,7 +231,7 @@ var world=document.getElementById('world'),base=document.getElementById('base'),
 [base,trail].forEach(function(c){c.width=MW;c.height=MH;});
 world.style.width=MW+'px';world.style.height=MH+'px';
 STOPS.forEach(function(s){s.xy=P(s[1],s[2]);});
-function T0(){var d=new Date(now()),y=d.getUTCFullYear();if(d.getUTCMonth()<6)y--;return Date.UTC(y,11,25,3,0,0);}
+function T0(){var d=new Date(now()),y=d.getUTCFullYear();if(d.getUTCMonth()<6)y--;return Date.UTC(y,11,24,22,30,0);}
 function isAST(s){return s[1]>51.6&&s[2]<-57.1;}
 function tl(ts,ast){return new Intl.DateTimeFormat('en-US',{timeZone:ast?'America/Goose_Bay':TZ,hour:'numeric',minute:'2-digit'}).format(new Date(ts))+(ast?' AST':' NST');}
 /* ---------- sky + snow ---------- */
@@ -449,7 +449,7 @@ var speed=+q.get('speed')||1,t0real=Date.now(),t0sim=q.get('t')?Date.parse(q.get
 function now(){return t0sim+(Date.now()-t0real)*speed;}
 var STOPS=[["St. John’s",47.56,-52.71],["Ferryland",47.02,-52.89],["Carbonear",47.74,-53.21],["Placentia",47.24,-53.96],["Clarenville",48.16,-53.97],["Bonavista",48.65,-53.11],["Marystown",47.17,-55.15],["Harbour Breton",47.48,-55.8],["Gander",48.95,-54.61],["Twillingate",49.65,-54.76],["Grand Falls-Windsor",48.93,-55.66],["Baie Verte",49.93,-56.19],["St. Anthony",51.37,-55.58],["Port Saunders",50.64,-57.3],["Rocky Harbour",49.65,-57.91],["Deer Lake",49.17,-57.43],["Corner Brook",48.95,-57.95],["Stephenville",48.55,-58.58],["Burgeo",47.6,-57.62],["Port aux Basques",47.57,-59.14],["L’Anse-au-Loup",51.52,-56.83],["Mary’s Harbour",52.31,-55.84],["Cartwright",53.71,-57.02],["Rigolet",54.18,-58.43],["Happy Valley-Goose Bay",53.3,-60.42],["Makkovik",55.08,-59.17],["Hopedale",55.46,-60.21],["Nain",56.54,-61.69],["Churchill Falls",53.53,-63.97],["Labrador City",52.94,-66.91]];
 var N=STOPS.length,STEP=5*60000,DWELL=0.32,WX={};
-function T0(){var d=new Date(now()),y=d.getUTCFullYear();if(d.getUTCMonth()<6)y--;return Date.UTC(y,11,25,3,0,0);}
+function T0(){var d=new Date(now()),y=d.getUTCFullYear();if(d.getUTCMonth()<6)y--;return Date.UTC(y,11,24,22,30,0);}
 function isAST(s){return s[1]>51.6&&s[2]<-57.1;}
 function tl(ts,ast){return new Intl.DateTimeFormat('en-US',{timeZone:ast?'America/Goose_Bay':TZ,hour:'numeric',minute:'2-digit'}).format(new Date(ts))+(ast?' AST':' NST');}
 
@@ -623,8 +623,8 @@ function now(){return t0s+(Date.now()-t0r)*speed;}
 var HR=3600000,MIN=60000,NLD=[["St. John’s",47.56,-52.71],["Ferryland",47.02,-52.89],["Carbonear",47.74,-53.21],["Placentia",47.24,-53.96],["Clarenville",48.16,-53.97],["Bonavista",48.65,-53.11],["Marystown",47.17,-55.15],["Harbour Breton",47.48,-55.8],["Gander",48.95,-54.61],["Twillingate",49.65,-54.76],["Grand Falls-Windsor",48.93,-55.66],["Baie Verte",49.93,-56.19],["St. Anthony",51.37,-55.58],["Port Saunders",50.64,-57.3],["Rocky Harbour",49.65,-57.91],["Deer Lake",49.17,-57.43],["Corner Brook",48.95,-57.95],["Stephenville",48.55,-58.58],["Burgeo",47.6,-57.62],["Port aux Basques",47.57,-59.14],["L’Anse-au-Loup",51.52,-56.83],["Mary’s Harbour",52.31,-55.84],["Cartwright",53.71,-57.02],["Rigolet",54.18,-58.43],["Happy Valley-Goose Bay",53.3,-60.42],["Makkovik",55.08,-59.17],["Hopedale",55.46,-60.21],["Nain",56.54,-61.69],["Churchill Falls",53.53,-63.97],["Labrador City",52.94,-66.91]];
 /* world lead-in: hours UTC on Dec 24, near local midnight */
 var WLD=[["The North Pole",84,-60,9],["Kiritimati",1.87,-157.4,10],["Samoa",-13.83,-171.77,10.6],["Tonga",-21.14,-175.2,11],["Auckland",-36.85,174.76,11.3],["Christchurch",-43.53,172.64,11.6],["Fiji",-18.14,178.44,12],["Marshall Islands",7.1,171.38,12.4],["Solomon Islands",-9.43,159.95,12.8],["Sydney",-33.87,151.21,13.1],["Melbourne",-37.81,144.96,13.35],["Adelaide",-34.93,138.6,13.6],["Brisbane",-27.47,153.03,14],["Papua New Guinea",-9.44,147.18,14.35],["Guam",13.44,144.79,14.7],["Tokyo",35.68,139.69,15.05],["Seoul",37.57,126.98,15.35],["Manila",14.6,120.98,15.8],["Perth",-31.95,115.86,16.2],["Singapore",1.35,103.82,16.5],["Hong Kong",22.32,114.17,16.75],["Ulaanbaatar",47.9,106.9,17],["Hanoi",21.03,105.85,17.3],["Bangkok",13.76,100.5,17.55],["Dhaka",23.81,90.41,18],["Kathmandu",27.72,85.32,18.25],["New Delhi",28.61,77.21,18.5],["Sri Lanka",6.93,79.86,18.8],["Mumbai",19.08,72.88,19.05],["Tashkent",41.3,69.24,19.4],["Dubai",25.2,55.27,20],["Tbilisi",41.72,44.83,20.3],["Nairobi",-1.29,36.82,20.8],["Madagascar",-18.88,47.5,21.1],["Istanbul",41.01,28.98,21.5],["Bethlehem",31.7,35.2,21.8],["Cairo",30.04,31.24,22],["Athens",37.98,23.73,22.2],["Helsinki",60.17,24.94,22.4],["Cape Town",-33.92,18.42,22.75],["Lagos",6.52,3.38,23.05],["Rome",41.9,12.5,23.25],["Berlin",52.52,13.4,23.4],["Paris",48.86,2.35,23.55],["Madrid",40.42,-3.7,23.7],["London",51.51,-.13,24],["Dublin",53.35,-6.26,24.2],["Lisbon",38.72,-9.14,24.4],["Reykjavik",64.15,-21.94,24.8],["The Azores",37.74,-25.67,25.2],["Greenland",64.18,-51.7,26]];
-var yr=(function(){var d=new Date(now());return d.getUTCMonth()<6?d.getUTCFullYear()-1:d.getUTCFullYear();})(),D0=Date.UTC(yr,11,24),T0=D0+27*HR,STEP=5*MIN;
-var E=WLD.map(function(w){return{n:w[0],ll:[w[2],w[1]],t:D0+w[3]*HR,nl:-1};}).concat(NLD.map(function(s,i){return{n:s[0],ll:[s[2],s[1]],t:T0+i*STEP,nl:i};}));
+var yr=(function(){var d=new Date(now());return d.getUTCMonth()<6?d.getUTCFullYear()-1:d.getUTCFullYear();})(),D0=Date.UTC(yr,11,24),T0=D0+22.5*HR,STEP=5*MIN;function wh(h){return 9+(h-9)*12.6/17;}
+var E=WLD.map(function(w){return{n:w[0],ll:[w[2],w[1]],t:D0+wh(w[3])*HR,nl:-1};}).concat(NLD.map(function(s,i){return{n:s[0],ll:[s[2],s[1]],t:T0+i*STEP,nl:i};}));
 var NW0=WLD.length,NE=E.length,TEND=T0+(NLD.length-1)*STEP+2*MIN,OUT=[-79.4,48];
 /* unwrap longitudes so the path never jumps across the date line */
 for(var i=1;i<NE;i++){while(E[i].ll[0]-E[i-1].ll[0]>180)E[i].ll[0]-=360;while(E[i].ll[0]-E[i-1].ll[0]<-180)E[i].ll[0]+=360;}
@@ -753,7 +753,7 @@ for(i=0;i<14;i++){var rw=document.createElement('div');rw.className='row';rw.inn
 /* world phase: A to Z, position from the clock so each TV turn carries on; NL phase: visiting order, current place in the middle */
 function list(S,ts,dt){if(!ALL.length)return;var nl=S.t>=T0&&S.ph!=='done',A=nl?BYT:AZ,n=A.length,off,h=$('lv').clientHeight||420,cur=-1;
  if(nl){for(cur=Math.max(0,PLN-1);cur+1<n&&A[cur+1].t<=S.t;)cur++;while(cur>0&&A[cur].t>S.t)cur--;var w=cur*RH-h/2+RH/2;if(lpos==null||Math.abs(w-lpos)>900)lpos=w;lpos+=(w-lpos)*(1-Math.exp(-dt/500));off=lpos;}
- else off=(Date.now()/1000*46)%(n*RH);
+ else off=(Date.now()/1000*20)%(n*RH);
  var f=Math.floor(off/RH);$('lr').style.transform='translateY('+(-(off-f*RH))+'px)';
  POOL.forEach(function(r,k){var j=f+k;if(!nl)j=((j%n)+n)%n;var o=A[j],key=o?j+'|'+(o.t<=S.t)+(j===cur)+nl:'x';if(r._k===key&&r._p===k)return;r._k=key;r._p=k;r.style.top=k*RH+'px';if(!o){r.style.visibility='hidden';return;}r.style.visibility='';
   var v=o.t<=S.t;r.className='row'+(j===cur?' nw':(v?' v0':''));r.firstChild.textContent=(v?'✓ ':'')+o.n+(o.x||'');r.lastChild.textContent=tl(o.t,isAST(o.ll)).replace(/ (NST|AST)$/,'');});
@@ -780,6 +780,13 @@ function frame(ts){requestAnimationFrame(frame);var dt=Math.min(120,ts-prev);pre
  if(S.ph==='done')s3.style.display='none';else{s3.style.display='';var ll=[((S.ll[0]+540)%360+360)%360-180,S.ll[1]],pt=map.project(ll),sz=S.i>=NW0?1.06:1;s3.style.transform='translate('+(pt.x-520)+'px,'+(pt.y-370-(S.i>=NW0?95:70)+Math.sin(ts/900)*8)+'px) scale('+sz+')';draw3(ts,((hd-cam.b)%360+360)%360,cam.p,S);}
  sources(S);if(ts-lp>200){lp=ts;panel(S);}}
 requestAnimationFrame(frame);map.on('error',function(e){console.log('maperr',e&&e.error&&e.error.message);});
+/* carols: our own recordings of public-domain tunes; position comes from the clock so each TV turn carries on. ?mute, ?vol=0-100 */
+(function(){if(q.has('mute'))return;var a=new Audio('https://sheerrweather.ca/wp-content/uploads/2026/12/sheerr-santa-carols-2026.mp3'),v=q.has('vol')?Math.max(0,Math.min(1,+q.get('vol')/100)):.7,b=null;a.loop=true;a.preload='auto';a.volume=v;window.SWM=a;
+ function go(){return a.play().then(function(){if(a.duration)a.currentTime=(Date.now()/1000)%a.duration;if(b){b.remove();b=null;}});}
+ function tap(){go().catch(function(){});}
+ a.addEventListener('loadedmetadata',function(){go().catch(function(){['pointerdown','keydown'].forEach(function(e){addEventListener(e,tap,{once:true});});
+  addEventListener('mousemove',function(){if(b||!a.paused)return;b=document.createElement('div');b.textContent='🔊 Click for music';b.style.cssText="position:absolute;left:50%;top:170px;transform:translateX(-50%);padding:16px 30px;border-radius:40px;background:#D62B25;font:800 32px/1 'Barlow Condensed';cursor:pointer;z-index:9";stg.appendChild(b);setTimeout(function(){if(b){b.remove();b=null;}},6000);});});});
+ a.addEventListener('error',function(){setTimeout(function(){a.load();},15000);});})();
 setTimeout(function(){location.reload();},45*MIN);window.SW_LOOP_SECONDS=60;
 })();
 </script></body></html>
