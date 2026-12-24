@@ -1,6 +1,6 @@
 import qrcode,cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageOps
-U='https://youtu.be/YZWI144e5mU'
+U='https://youtu.be/1sDfJeDBeBE'
 def QR(px):
     q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,border=3,box_size=20);q.add_data(U);q.make();return q.make_image().convert('RGB').resize((px,px),Image.LANCZOS)
 F=lambda z,w='ExtraBold':ImageFont.truetype(f'../reel1223/fonts/BarlowCondensed-{w}.ttf',z)

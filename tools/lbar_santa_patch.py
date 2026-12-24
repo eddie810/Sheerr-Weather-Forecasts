@@ -6,7 +6,7 @@ crlf='\r\n' in s; s=s.replace('\r\n','\n')
 def rep(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:70]); s=s.replace(a,b)
-q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_L,border=0);q.add_data('https://youtu.be/YZWI144e5mU');q.make()
+q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_L,border=0);q.add_data('https://youtu.be/1sDfJeDBeBE');q.make()
 m=q.get_matrix();n=len(m);N=n+4
 path=''.join(f'M{x+2} {y+2}h1v1h-1z' for y in range(n) for x in range(n) if m[y][x])
 svg=f'<svg class="sq" viewBox="0 0 {N} {N}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M0 0h{N}v{N}h-{N}z"/><path fill="#000" d="{path}"/></svg>'
