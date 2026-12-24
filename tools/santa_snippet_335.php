@@ -495,9 +495,12 @@ function panel(S){var stat,wh,sub,wi=null;
  MK.forEach(function(m,j){m.className='mk'+(j<d?' done':'')+((S.ph==='stop'&&j===S.i)||(S.ph==='fly'&&j===S.next)?' cur':'');});}
 
 mapboxgl.accessToken=TOKEN;
-var map=new mapboxgl.Map({container:'map',style:'mapbox://styles/mapbox/standard-satellite',config:{basemap:{lightPreset:'night',showPlaceLabels:false,showPointOfInterestLabels:false,showRoadLabels:false,showTransitLabels:false}},
+var PR=Math.max(0.5,Math.min(1.5,(window.devicePixelRatio||1)*SC));
+function goFlat(){if(!/flat=1/.test(location.search))location.replace(location.pathname+'?flat=1'+(location.search?'&'+location.search.slice(1):''));}
+var map=new mapboxgl.Map({pixelRatio:PR,maxTileCacheSize:60,container:'map',style:'mapbox://styles/mapbox/standard-satellite',config:{basemap:{lightPreset:'night',showPlaceLabels:false,showPointOfInterestLabels:false,showRoadLabels:false,showTransitLabels:false}},
  center:[-58.5,51.2],zoom:5.2,pitch:50,bearing:0,interactive:false,attributionControl:true,fadeDuration:0,antialias:true,preserveDrawingBuffer:false});
 var MK=[],ready=false;
+map.getCanvas().addEventListener('webglcontextlost',goFlat);setTimeout(function(){if(!ready)goFlat();},25000);
 map.on('style.load',function(){
  if(!map.getSource('mapbox-dem')){map.addSource('mapbox-dem',{type:'raster-dem',url:'mapbox://mapbox.mapbox-terrain-dem-v1',tileSize:512,maxzoom:14});map.setTerrain({source:'mapbox-dem',exaggeration:1.6});}
  map.setFog({range:[0.8,9],color:'#0b1b33','high-color':'#122a52','horizon-blend':0.12,'space-color':'#02060f','star-intensity':0.7});
