@@ -111,12 +111,14 @@ add_action( 'template_redirect', function () {
 
 function sw_santa_html() {
 	return <<<'SWSANTA'
-<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="loop-seconds" content="60">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="loop-seconds" content="60">
 <title>Sheerr Santa Tracker</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Source+Sans+3:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:1920px;height:1080px;overflow:hidden;background:#040b16;font-family:'Source Sans 3',sans-serif;color:#fff}
+html,body{width:100%;height:100%;overflow:hidden;background:#02060f;}
+#wrap{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;contain:strict}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:#040b16;font-family:'Source Sans 3',sans-serif;color:#fff}
 #sky{position:absolute;inset:0}
 #cam{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 30%;overflow:hidden}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d;will-change:transform}
@@ -163,7 +165,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#040b16;font-fam
 #clock{display:flex;justify-content:space-between;align-items:flex-end;font:700 24px/1 'Barlow Condensed';letter-spacing:.08em;color:#9FC3DB;text-transform:uppercase}
 #clock span{font:800 46px/1 'Barlow Condensed';color:#fff;letter-spacing:.02em}
 #foot{margin-top:14px;font:600 17px/1.3 'Source Sans 3';color:rgba(255,255,255,.5)}
-</style></head><body>
+</style></head><body><div id="wrap"><div id="stage">
 <canvas id="sky" width="1920" height="1080"></canvas>
 <div id="cam"><div id="world">
 <canvas id="base"></canvas><canvas id="trail"></canvas>
@@ -198,10 +200,12 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#040b16;font-fam
  <div id="foot">Just for fun: Santa’s route and times are Sheerr Weather’s best guess. Flying weather: live conditions, The Weather Company.</div>
  <div id="clock" style="margin-top:18px"><div>Newfoundland time</div><span id="ck"></span></div>
 </div>
-<script>
+</div></div><script>
 (function(){
 var GEO_URL='%GEO%',DATA_URL='%DATA%',TZ='America/St_Johns',W=1920,H=1080,ZB=6.0,TILT=52;
-var q=new URLSearchParams(location.search);
+var q=new URLSearchParams(location.search),stg=document.getElementById('stage'),SC=1,OX=0,OY=0;
+function fit(){var wr=document.getElementById('wrap'),vw=wr.clientWidth,vh=wr.clientHeight;SC=Math.min(vw/1920,vh/1080);OX=(vw-1920*SC)/2;OY=(vh-1080*SC)/2;stg.style.transform='translate('+OX+'px,'+OY+'px) scale('+SC+')';}
+fit();window.addEventListener('resize',fit);
 var speed=+q.get('speed')||1,t0real=Date.now(),t0sim=q.get('t')?Date.parse(q.get('t')+':00-03:30'):Date.now();
 function now(){return t0sim+(Date.now()-t0real)*speed;}
 var STOPS=[["St. John’s",47.56,-52.71],["Ferryland",47.02,-52.89],["Carbonear",47.74,-53.21],["Placentia",47.24,-53.96],["Clarenville",48.16,-53.97],["Bonavista",48.65,-53.11],["Marystown",47.17,-55.15],["Harbour Breton",47.48,-55.8],["Gander",48.95,-54.61],["Twillingate",49.65,-54.76],["Grand Falls-Windsor",48.93,-55.66],["Baie Verte",49.93,-56.19],["St. Anthony",51.37,-55.58],["Port Saunders",50.64,-57.3],["Rocky Harbour",49.65,-57.91],["Deer Lake",49.17,-57.43],["Corner Brook",48.95,-57.95],["Stephenville",48.55,-58.58],["Burgeo",47.6,-57.62],["Port aux Basques",47.57,-59.14],["L’Anse-au-Loup",51.52,-56.83],["Mary’s Harbour",52.31,-55.84],["Cartwright",53.71,-57.02],["Rigolet",54.18,-58.43],["Happy Valley-Goose Bay",53.3,-60.42],["Makkovik",55.08,-59.17],["Hopedale",55.46,-60.21],["Nain",56.54,-61.69],["Churchill Falls",53.53,-63.97],["Labrador City",52.94,-66.91]];
@@ -239,7 +243,7 @@ STOPS.forEach(function(s,i){var a=document.createElement('div');a.className='anc
  var l=document.createElement('div');l.className='lab';l.innerHTML=s[0].replace('Happy Valley-Goose Bay','Goose Bay')+'<i class="stem"></i>';ov.appendChild(l);PIN.push(l);});
 function placeLabels(S){var boxes=[],cur=S.ph==='stop'?S.i:(S.ph==='fly'?S.next:-1),d=S.done||0;
  var order=STOPS.map(function(_,j){var pr=j===cur?0:(j===d||j===d-1?1:(j<d?3:2));return[pr,j];}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
- var R=ANC.map(function(a){return a.getBoundingClientRect();});
+ var R=ANC.map(function(a){var b=a.getBoundingClientRect();return{left:(b.left-OX)/SC,top:(b.top-OY)/SC};});
  order.forEach(function(o){var j=o[1],r=R[j],x=r.left,y=r.top,l=PIN[j],w=(STOPS[j][0].length*(j===cur?22:14))+20,h=j===cur?66:48;
   var bx=[x-w/2,y-h,x+w/2,y],hit=x<20||x>1310||y<150||y>1060||boxes.some(function(b){return bx[0]<b[2]&&bx[2]>b[0]&&bx[1]<b[3]&&bx[3]>b[1];});
   if(hit&&j!==cur){l.style.display='none';return;}l.style.display='block';l.style.left=x+'px';l.style.top=y+'px';boxes.push(bx);});}
@@ -307,7 +311,7 @@ var prev=performance.now(),ready=false,tick=0;
 function frame(ts){var dt=Math.min(100,ts-prev);prev=ts;snow(dt);
  if(ready){var S=state(),T=camTarget(S),k=Math.min(1,dt/900);if(!cam)cam={x:T.x,y:T.y,z:T.z,r:0};cam.x+=(T.x-cam.x)*k;cam.y+=(T.y-cam.y)*k;cam.z+=(T.z-cam.z)*k;cam.r=Math.sin(ts/9000)*5;setWorld();
   if(S.xy&&!S.hide){var bob=Math.sin(ts/420)*6,hgt=S.ph==='stop'?30:70;santa.style.display=shadow.style.display='block';sanc.style.left=S.xy[0]+'px';sanc.style.top=S.xy[1]+'px';shadow.style.left=S.xy[0]+'px';shadow.style.top=S.xy[1]+'px';
-   var r=sanc.getBoundingClientRect(),fl=S.ph==='fly'&&S.next!=null&&STOPS[S.next].xy[0]<S.xy[0]-2;santa.style.transform='translate('+r.left+'px,'+(r.top-hgt-bob)+'px)';lift.style.transform='scale('+(fl?-1:1)+',1)';}else{santa.style.display=shadow.style.display='none';}
+   var r0=sanc.getBoundingClientRect(),r={left:(r0.left-OX)/SC,top:(r0.top-OY)/SC},fl=S.ph==='fly'&&S.next!=null&&STOPS[S.next].xy[0]<S.xy[0]-2;santa.style.transform='translate('+r.left+'px,'+(r.top-hgt-bob)+'px)';lift.style.transform='scale('+(fl?-1:1)+',1)';}else{santa.style.display=shadow.style.display='none';}
   if(tick%3===0)placeLabels(S);
   if(++tick%15===1){panel(S);var key=S.ph+(S.done||0)+(S.xy?Math.round(S.xy[0]/6)+','+Math.round(S.xy[1]/6):'');if(key!==lastTrail){drawTrail(S);lastTrail=key;}}}
  requestAnimationFrame(frame);}
