@@ -514,7 +514,8 @@ map.on('style.load',function(){
  ready=true;});
 var santa=document.getElementById('santa'),lift=santa.querySelector('.lift'),cam=null,lastDone=-1,tick=0,prev=performance.now();
 function camTarget(S){
- if(S.ph==='pre'||(S.ph==='gone'&&S.hide))return{c:[-59.2,51.0],z:5.15,p:45,b:Math.sin(S.t/60000)*20};
+ if(S.ph==='pre')return{c:LL[0],z:9.2,p:62,b:(S.t/1000*3)%360};
+ if(S.ph==='gone'&&S.hide)return{c:[-59.2,51.0],z:5.15,p:45,b:Math.sin(S.t/60000)*20};
  var d=km(S.from,S.to),arc=Math.max(0,Math.min(3.2,Math.log2(Math.max(1,d)/25))),z=9.6-arc*Math.sin(Math.PI*S.g);
  if(S.ph==='app')z=lerp(6.4,9.6,S.f);
  var b=d>1?brg(S.from,S.to):(cam?cam.b:0);
