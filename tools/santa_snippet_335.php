@@ -597,7 +597,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#030817}
 #lv{position:absolute;left:0;right:0;top:80px;bottom:0;overflow:hidden}#lr{position:absolute;left:0;right:0;top:0;will-change:transform}
 .row{position:absolute;left:0;right:0;height:40px;padding:0 20px;display:flex;align-items:center;gap:10px;font:700 26px/1 'Barlow Condensed';letter-spacing:.01em}
 .row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row i{font:600 20px/1 'Source Sans 3';color:#BFD2E2;white-space:nowrap}
-.row.v0{color:#FFDF85}.row.v0 i{color:#FFDF85}.row.nw{background:linear-gradient(90deg,#D62B25,#A81718);color:#fff}.row.nw i{color:#fff}
+.row small{font-size:.74em;font-weight:600;opacity:.85}.row.v0{color:#FFDF85}.row.v0 i{color:#FFDF85}.row.nw{background:linear-gradient(90deg,#D62B25,#A81718);color:#fff}.row.nw i{color:#fff}
 #foot{position:absolute;left:130px;bottom:5px;font:600 15px/1.2 'Source Sans 3';color:rgba(255,255,255,.75);text-shadow:0 1px 3px #000}
 </style></head><body><div id="wrap"><div id="stage">
 <div id="map"></div><canvas id="arc" width="1920" height="1000" style="position:absolute;left:0;top:0;pointer-events:none;opacity:0"></canvas><div id="shade"></div><canvas id="s3" width="1040" height="740"></canvas><canvas id="snow" width="1920" height="1080"></canvas>
@@ -752,7 +752,7 @@ map.on('load',function(){
  J(UP+'hms-geo.json?v=1').then(function(g){map.getSource('nl').setData({type:'Feature',properties:{},geometry:g.land});}).catch(function(){});
  J(UP+'santa-places.json?v=1').then(function(p){PL=p.map(function(x,j){var b=0,bd=1e9;NLD.forEach(function(s,m){var d=km([x[2],x[1]],[s[2],s[1]]);if(d<bd){bd=d;b=m;}});return{n:x[0],ll:[x[2],x[1]],s:b,d:bd,c:j%4};});
   /* each place gets its gift between its stop's arrival and the next stop, nearest first */
-  NLD.forEach(function(_,m){var a=PL.filter(function(o){return o.s===m;}).sort(function(x,y){return x.d-y.d;});a.forEach(function(o,j){o.t=T0+m*STEP+(j+1)/(a.length+1)*STEP*.8;});});dirty='';ALL=PL;AZ=PL.slice();BYT=PL.slice().sort(function(a,b){return a.t-b.t;});BYT.forEach(function(o,j){o.j=j;});var ct={};ALL.forEach(function(o){ct[o.n]=(ct[o.n]||0)+1;});ALL.forEach(function(o){if(ct[o.n]>1&&NLD[o.s][0]!==o.n)o.x=' ('+NLD[o.s][0].replace('Happy Valley-','')+')';});var kp=[];PL=PL.filter(function(o){if(kp.some(function(k){return km(k.ll,o.ll)<5;}))return false;kp.push(o);return true;});}).catch(function(){});
+  NLD.forEach(function(_,m){var a=PL.filter(function(o){return o.s===m;}).sort(function(x,y){return x.d-y.d;});a.forEach(function(o,j){o.t=T0+m*STEP+(j+1)/(a.length+1)*STEP*.8;});});dirty='';ALL=PL;AZ=PL.slice();BYT=PL.slice().sort(function(a,b){return a.t-b.t;});BYT.forEach(function(o,j){o.j=j;});var ct={};ALL.forEach(function(o){ct[o.n]=(ct[o.n]||0)+1;});ALL.forEach(function(o){if(ct[o.n]>1&&NLD[o.s][0]!==o.n)o.x=' near '+NLD[o.s][0].replace('Happy Valley-','');});var sn={};BYT=BYT.filter(function(o){var k=o.n+(o.x||'');if(sn[k])return false;sn[k]=1;return true;});BYT.forEach(function(o,j){o.j=j;});ALL=PL.filter(function(o){return BYT.indexOf(o)>=0;});AZ=ALL.slice();var kp=[];PL=PL.filter(function(o){if(kp.some(function(k){return km(k.ll,o.ll)<5;}))return false;kp.push(o);return true;});}).catch(function(){});
  ready=true;});
 function J(u){return fetch(u,{cache:u.indexOf('/santa')>0?'no-store':'default'}).then(function(r){if(!r.ok)throw r;return r.json();});}
 (function wx(){J(DATA_URL).then(function(d){(d.stops||[]).forEach(function(s,i){if(s.wx)WX[i]=s.wx;});setTimeout(wx,5*MIN);}).catch(function(){setTimeout(wx,3000);});})();
@@ -765,7 +765,7 @@ function list(S,ts,dt){if(!ALL.length)return;var nl=S.t>=T0&&S.ph!=='done',A=nl?
  else off=(Date.now()/1000*20)%(n*RH);
  var f=Math.floor(off/RH);$('lr').style.transform='translateY('+(-(off-f*RH))+'px)';
  POOL.forEach(function(r,k){var j=f+k;if(!nl)j=((j%n)+n)%n;var o=A[j],key=o?j+'|'+(o.t<=S.t)+(j===cur)+nl:'x';if(r._k===key&&r._p===k)return;r._k=key;r._p=k;r.style.top=k*RH+'px';if(!o){r.style.visibility='hidden';return;}r.style.visibility='';
-  var v=o.t<=S.t;r.className='row'+(j===cur?' nw':(v?' v0':''));r.firstChild.textContent=(v?'✓ ':'')+o.n+(o.x||'');r.lastChild.textContent=tl(o.t,isAST(o.ll)).replace(/ (NST|AST)$/,'');});
+  var v=o.t<=S.t;r.className='row'+(j===cur?' nw':(v?' v0':''));var sp=r.firstChild;sp.style.fontSize='';sp.textContent=(v?'✓ ':'')+o.n;if(o.x){var em=document.createElement('small');em.textContent=o.x;sp.appendChild(em);}r.lastChild.textContent=tl(o.t,isAST(o.ll)).replace(/ (NST|AST)$/,'');if(sp.scrollWidth>sp.clientWidth)sp.style.fontSize=Math.max(18,Math.floor(26*sp.clientWidth/sp.scrollWidth))+'px';});
  set('lc',nl?PLN.toLocaleString('en-US')+' of '+n.toLocaleString('en-US')+' places visited':(S.ph==='done'?'All '+n.toLocaleString('en-US')+' places visited!':n.toLocaleString('en-US')+' places, times for tonight'));}
 var cam=null,prev=performance.now(),dirty='',lp=0,lt=0,hd=null;
 function sources(S){var key=S.i+S.ph+Math.floor(S.t/8000)+PL.length;var done=[];

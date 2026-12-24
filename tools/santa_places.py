@@ -34,6 +34,9 @@ print('long',sorted((o[0] for o in out),key=len)[-8:])
 print([o[0] for o in out if o[2]<-68 or o[1]>60.5 or o[1]<46.5])
 add('Portugal Cove-St. Philip’s ',47.627,-52.852,0,1)
 for o in out:o[0]=o[0].strip()
+# true doubles from joining the two lists (Eddie, Dec 24, 2026)
+DROP2={('Francois',47.568),('Grand Falls',48.933),('Samson’s Island',49.5),('Seldom Come By',49.616),('Lethbridge',48.358),('Grand Le Pierre',47.683),('Harbour Round',49.85),('Indian Bay',49.033),('Rushy Pond',48.95)}
+out=[o for o in out if (o[0],o[1]) not in DROP2]
 for w in('St. John’s','Happy Valley-Goose Bay','Grand Falls-Windsor','Portugal Cove-St. Philip’s','Francois','Lethbridge'):print(w,[o for o in out if o[0]==w])
 out.sort(key=lambda o:nm(o[0]))
 json.dump([o[:3] for o in out],open('santa-places.json','w'),ensure_ascii=False,separators=(',',':'))
