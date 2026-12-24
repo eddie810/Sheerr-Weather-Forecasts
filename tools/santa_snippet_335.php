@@ -132,7 +132,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060f;}
 #ov{position:absolute;inset:0;pointer-events:none}
 .anc{position:absolute;width:1px;height:1px}
 #ov .lab{position:absolute;transform:translate(-50%,-100%);font-size:28px;white-space:nowrap}
-#ov .lab.cur{font-size:44px;z-index:3}
+#ov .lab.cur{font-size:44px;z-index:3;transform:translate(-50%,26px);padding:0}
+#ov .lab.cur .stem{display:none}
 #santa{position:absolute;left:0;top:0;width:0;height:0;z-index:5}
 #santa .lift{position:absolute;left:-115px;top:-130px;transform-origin:50% 100%}
 #shadow{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(rgba(255,226,140,.75),rgba(255,200,90,.25) 45%,transparent 70%)}
@@ -245,7 +246,7 @@ function placeLabels(S){var boxes=[],cur=S.ph==='stop'?S.i:(S.ph==='fly'?S.next:
  var order=STOPS.map(function(_,j){var pr=j===cur?0:(j===d||j===d-1?1:(j<d?3:2));return[pr,j];}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
  var R=ANC.map(function(a){var b=a.getBoundingClientRect();return{left:(b.left-OX)/SC,top:(b.top-OY)/SC};});
  order.forEach(function(o){var j=o[1],r=R[j],x=r.left,y=r.top,l=PIN[j],w=(STOPS[j][0].length*(j===cur?22:14))+20,h=j===cur?66:48;
-  var bx=[x-w/2,y-h,x+w/2,y],hit=x<20||x>1310||y<150||y>1060||boxes.some(function(b){return bx[0]<b[2]&&bx[2]>b[0]&&bx[1]<b[3]&&bx[3]>b[1];});
+  var bx=j===cur?[x-w/2,y+20,x+w/2,y+20+h]:[x-w/2,y-h,x+w/2,y],hit=x<20||x>1310||y-h<150||y>1060||boxes.some(function(b){return bx[0]<b[2]&&bx[2]>b[0]&&bx[1]<b[3]&&bx[3]>b[1];});
   if(hit&&j!==cur){l.style.display='none';return;}l.style.display='block';l.style.left=x+'px';l.style.top=y+'px';boxes.push(bx);});}
 /* ---------- route / state ---------- */
 var START=[48.6,-46.8],END=[52.4,-72.5];
@@ -294,7 +295,7 @@ var lastTrail=-1;
 function panel(S){var stat,wh,sub,wi=null;
  if(S.ph==='pre'){var a=where(S);stat=a[0];wh=a[1];sub=a[2]+' He reaches St. John’s in about '+dur(S.t0-S.t)+'.';wi=0;}
  else if(S.ph==='app'){stat='Almost here!';wh='Over the Atlantic';sub='Arriving in St. John’s in '+dur(S.t0-S.t)+'. First stop in North America!';wi=0;}
- else if(S.ph==='stop'){stat='Delivering presents in';wh=STOPS[S.i][0];sub=S.i+1<N?'Next stop: '+STOPS[S.i+1][0]+', about '+tl(S.t0+(S.i+1)*STEP,isAST(STOPS[S.i+1])):'Last stop in Newfoundland and Labrador!';wi=S.i;}
+ else if(S.ph==='stop'){stat='Delivering presents in';wh=STOPS[S.i][0];sub=(S.i===0?'First stop in North America! ':'')+(S.i+1<N?'Next stop: '+STOPS[S.i+1][0]+', about '+tl(S.t0+(S.i+1)*STEP,isAST(STOPS[S.i+1])):'Last stop in Newfoundland and Labrador!');wi=S.i;}
  else if(S.ph==='fly'){stat='Flying to';wh=STOPS[S.next][0];sub='Arriving in about '+Math.max(1,Math.round((S.t0+S.next*STEP-S.t)/60000))+' min, '+tl(S.t0+S.next*STEP,isAST(STOPS[S.next]))+'. Just left '+STOPS[S.i][0]+'.';wi=S.next;}
  else{stat='Merry Christmas!';wh='Heading west';sub='Santa has visited every stop in Newfoundland and Labrador and is off across the rest of Canada. Sleep tight!';wi=N-1;}
  $('stat').textContent=stat;$('where').textContent=wh;$('where').style.fontSize=(wh.length>18?50:64)+'px';$('sub').textContent=sub;
@@ -310,7 +311,7 @@ function panel(S){var stat,wh,sub,wi=null;
 var prev=performance.now(),ready=false,tick=0;
 function frame(ts){var dt=Math.min(100,ts-prev);prev=ts;snow(dt);
  if(ready){var S=state(),T=camTarget(S),k=Math.min(1,dt/900);if(!cam)cam={x:T.x,y:T.y,z:T.z,r:0};cam.x+=(T.x-cam.x)*k;cam.y+=(T.y-cam.y)*k;cam.z+=(T.z-cam.z)*k;cam.r=Math.sin(ts/9000)*5;setWorld();
-  if(S.xy&&!S.hide){var bob=Math.sin(ts/420)*6,hgt=S.ph==='stop'?30:70;santa.style.display=shadow.style.display='block';sanc.style.left=S.xy[0]+'px';sanc.style.top=S.xy[1]+'px';shadow.style.left=S.xy[0]+'px';shadow.style.top=S.xy[1]+'px';
+  if(S.xy&&!S.hide){var bob=Math.sin(ts/420)*6,hgt=S.ph==='stop'?22:45;santa.style.display=shadow.style.display='block';sanc.style.left=S.xy[0]+'px';sanc.style.top=S.xy[1]+'px';shadow.style.left=S.xy[0]+'px';shadow.style.top=S.xy[1]+'px';
    var r0=sanc.getBoundingClientRect(),r={left:(r0.left-OX)/SC,top:(r0.top-OY)/SC},fl=S.ph==='fly'&&S.next!=null&&STOPS[S.next].xy[0]<S.xy[0]-2;santa.style.transform='translate('+r.left+'px,'+(r.top-hgt-bob)+'px)';lift.style.transform='scale('+(fl?-1:1)+',1)';}else{santa.style.display=shadow.style.display='none';}
   if(tick%3===0)placeLabels(S);
   if(++tick%15===1){panel(S);var key=S.ph+(S.done||0)+(S.xy?Math.round(S.xy[0]/6)+','+Math.round(S.xy[1]/6):'');if(key!==lastTrail){drawTrail(S);lastTrail=key;}}}
