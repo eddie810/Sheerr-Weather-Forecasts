@@ -600,7 +600,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#030817}
 .row.v0{color:#FFDF85}.row.v0 i{color:#FFDF85}.row.nw{background:linear-gradient(90deg,#D62B25,#A81718);color:#fff}.row.nw i{color:#fff}
 #foot{position:absolute;left:130px;bottom:5px;font:600 15px/1.2 'Source Sans 3';color:rgba(255,255,255,.75);text-shadow:0 1px 3px #000}
 </style></head><body><div id="wrap"><div id="stage">
-<div id="map"></div><div id="shade"></div><canvas id="s3" width="1040" height="740"></canvas><canvas id="snow" width="1920" height="1080"></canvas>
+<div id="map"></div><canvas id="arc" width="1920" height="1000" style="position:absolute;left:0;top:0;pointer-events:none;opacity:0"></canvas><div id="shade"></div><canvas id="s3" width="1040" height="740"></canvas><canvas id="snow" width="1920" height="1080"></canvas>
 <div id="top"><img src="https://sheerrweather.ca/wp-content/uploads/2026/09/sheerr-weather-logo-white.webp" alt=""><div><div class="t"><b>Santa</b> Tracker</div><div class="s" id="ts">Newfoundland &amp; Labrador</div></div></div>
 <div id="deer"><div class="k">The team</div></div>
 <div id="list"><div id="lh"><div class="k">Santa’s N.L. list</div><div class="c" id="lc">Loading…</div></div><div id="lv"><div id="lr"></div></div></div>
@@ -718,7 +718,7 @@ var DN=260,dg=new T3.BufferGeometry(),dp=new Float32Array(DN*3),dl=[];for(i=0;i<
 var dust=new T3.Points(dg,new T3.PointsMaterial({color:0xffe9a0,size:.16,transparent:true,opacity:.95,depthWrite:false}));dust.frustumCulled=false;team.add(dust);
 for(i=0;i<DN;i++){dl[i]={a:i/DN,y:Math.random()*2.4,z:(Math.random()-.5)*2,w:Math.random()*6};}
 var DROP=[],GC=[[0xd8201f,0xffffff],[0x1f8f4a,0xffdf85],[0x2f7fe0,0xffffff],[0xffc845,0xd8201f]];for(i=0;i<5;i++){var gg=gift(GC[i%4][0],GC[i%4][1],.6);gg.visible=false;gg.userData=i/5;team.add(gg);DROP.push(gg);}
-function draw3(ts,yaw,pitch,S){var e=Math.max(30,Math.min(48,90-pitch))*R,d=56;cm.position.set(0,Math.sin(e)*d+1,Math.cos(e)*d);cm.lookAt(0,.6,0);
+function draw3(ts,yaw,pitch,S){var e=Math.max(17,Math.min(48,90-pitch))*R,d=56;cm.position.set(0,Math.sin(e)*d+1,Math.cos(e)*d);cm.lookAt(0,.6,0);
  team.rotation.y=(90-yaw)*R;team.position.set(-1.6*Math.cos(team.rotation.y),0,1.6*Math.sin(team.rotation.y));var t=ts/1000,go=S.ph==='stop'?.55:1;
  LEGS.forEach(function(l){l.rotation.z=Math.sin(t*8*go+l.userData[0])*.62*l.userData[1];});
  DE.forEach(function(x,j){x.position.y=Math.sin(t*4*go+j*.8)*.13+(j/9)*.35;});SL.position.y=Math.sin(t*2)*.09;ARM[0].rotation.z=.9+Math.sin(t*7)*.35*(S.ph==='stop'?1:.25);
@@ -773,19 +773,24 @@ function sources(S){var key=S.i+S.ph+Math.floor(S.t/8000)+PL.length;var done=[];
  if(key===dirty)return;dirty=key;var nl=S.t>=T0-HR,cur=S.ph==='stop'?S.i:S.i+1;
  map.getSource('st').setData(FC(E.map(function(e,j){var v=j<=S.i&&j>0,now_=j===cur,near=j===S.i||j===cur||j===cur+1;return PT([((e.ll[0]+540)%360+360)%360-180,e.ll[1]],{n:(v||near||(nl&&e.nl>=0))?e.n:'',ic:v?'g'+(j%4):'dot',sz:v?(e.nl>=0?1.05:.95):(e.nl>=0&&!nl?0.01:.75),ts:now_?30:22,col:now_?'#FFE38A':'#ffffff',k:now_?0:(near?1:10+Math.abs(j-cur))});}).filter(function(f){return f.properties.sz>.1;})));
  var a=PL.filter(function(o){return o.t<=S.t;});PLN=ALL.filter(function(o){return o.t<=S.t;}).length;map.getSource('pl').setData(FC(a.map(function(o){return PT(o.ll,{c:o.c});})));}
+/* the close-up map is flat, so a gently curved horizon (sky, stars, blue glow) is laid over its far edge */
+var arc=$('arc'),AY=760,AR=5600;(function(){var x=arc.getContext('2d'),cy=AY+AR,g;
+ g=x.createRadialGradient(960,cy,AR-70,960,cy,AR+230);g.addColorStop(0,'rgba(150,200,250,0)');g.addColorStop(.17,'rgba(160,208,252,.45)');g.addColorStop(.233,'rgba(205,232,255,1)');g.addColorStop(.27,'#8cc4fb');g.addColorStop(.36,'#3c80d8');g.addColorStop(.55,'#123a78');g.addColorStop(.8,'#071737');g.addColorStop(1,'#030817');
+ x.fillStyle=g;x.fillRect(0,0,1920,1000);x.fillStyle='#fff';for(var i=0;i<420;i++){var a=Math.random()*1920,b=Math.random()*700;x.globalAlpha=(.25+Math.random()*.7)*Math.max(0,Math.min(1,(AY-90-b+(a-960)*(a-960)/2/AR)/160));x.beginPath();x.arc(a,b,.5+Math.random()*1.1,0,7);x.fill();}})();
+function curve(){var o=Math.max(0,Math.min(1,(cam.z-5.6)/.4));arc.style.opacity=o;if(o)arc.style.transform='translateY('+(600-1620*Math.tan((90-cam.p)*R)+22-AY).toFixed(1)+'px)';}
 function angd(a,b){return((b-a+540)%360+360)%360-180;}
 function target(S,ts){var d=km(S.a,S.b),nl=S.i>=NW0||(S.i===NW0-1&&S.g>.8),h=brg(S.ll,S.g>=.999?S.b:S.b),z,p;
  if(S.g>=.995||km(S.ll,S.b)<.5)h=hd==null?0:hd;
  if(S.ph==='done')return{c:[-59.5,51.2],z:4.9,p:35,b:Math.sin(ts/25000)*8,h:0};
- if(nl){z=8.1-Math.max(0,Math.min(1.5,Math.log2(Math.max(1,d)/60)))*Math.sin(Math.PI*S.g);p=48;}
- else{z=S.ph==='stop'?4.5:4.0-Math.min(.9,d/9000)*Math.sin(Math.PI*S.g);p=38;z+=Math.sin(ts/16000)*.25;}
+ if(nl){z=9.3-Math.max(0,Math.min(1.5,Math.log2(Math.max(1,d)/60)))*Math.sin(Math.PI*S.g);p=75;}
+ else{z=S.ph==='stop'?6.7:6.5-Math.min(.25,d/9000)*Math.sin(Math.PI*S.g);p=75;z+=Math.sin(ts/16000)*.1;}
  return{c:S.ll,z:z,p:p,b:Math.sin(ts/21000)*9,h:h};}
 function frame(ts){requestAnimationFrame(frame);var dt=Math.min(120,ts-prev);prev=ts;snow(dt);if(!ready)return;
  var S=state();list(S,ts,dt);var T=target(S,ts),k=1-Math.exp(-dt/900);
  if(!cam){cam={c:T.c.slice(),z:T.z,p:T.p,b:T.b};hd=T.h;}
  var kc=1-Math.exp(-dt/260),dl_=angd(cam.c[0],T.c[0]);cam.c[0]+=dl_*kc;cam.c[1]+=(T.c[1]-cam.c[1])*kc;cam.z+=(T.z-cam.z)*k;cam.p+=(T.p-cam.p)*k;cam.b+=angd(cam.b,T.b)*k*.7;hd+=angd(hd,T.h)*k;
  var c=[((cam.c[0]+540)%360+360)%360-180,Math.max(-80,Math.min(80,cam.c[1]))];
- map.jumpTo({center:c,zoom:cam.z,pitch:cam.p,bearing:cam.b,padding:{left:0,right:160,top:190,bottom:210}});
+ map.jumpTo({center:c,zoom:cam.z,pitch:cam.p,bearing:cam.b,padding:{left:0,right:160,top:330,bottom:210}});curve();
  if(S.ph==='done')s3.style.display='none';else{s3.style.display='';var ll=[((S.ll[0]+540)%360+360)%360-180,S.ll[1]],pt=map.project(ll),sz=S.i>=NW0?1.06:1;s3.style.transform='translate('+(pt.x-520)+'px,'+(pt.y-370-(S.i>=NW0?34:28)+Math.sin(ts/900)*4)+'px) scale('+sz+')';draw3(ts,((hd-cam.b)%360+360)%360,cam.p,S);}
  sources(S);if(ts-lp>200){lp=ts;panel(S);}}
 requestAnimationFrame(frame);map.on('error',function(e){console.log('maperr',e&&e.error&&e.error.message);});
