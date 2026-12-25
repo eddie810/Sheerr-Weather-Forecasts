@@ -67,7 +67,7 @@ add_action( 'rest_api_init', function () {
 		foreach ( sw_santa_stops() as $i => $s ) {
 			$st[] = array( 'name' => $s[0], 'lat' => $s[1], 'lon' => $s[2], 'wx' => $w['wx'][ $i ] ?? null );
 		}
-		$r = rest_ensure_response( array( 'ok' => true, 'v' => 3, 'built' => $w['built'] ?? 0, 'stops' => $st ) );
+		$r = rest_ensure_response( array( 'ok' => true, 'v' => 4, 'built' => $w['built'] ?? 0, 'stops' => $st ) );
 		$r->header( 'Cache-Control', 'no-store' );
 		$r->header( 'Access-Control-Allow-Origin', '*' );
 		$r->header( 'X-LiteSpeed-Cache-Control', 'no-cache' );
@@ -628,7 +628,10 @@ var HR=3600000,MIN=60000,NLD=[["St. John’s",47.56,-52.71],["Ferryland",47.02,-
 var WLD=[["The North Pole",84,-60,9],["Kiritimati",1.87,-157.4,10],["Samoa",-13.83,-171.77,10.6],["Tonga",-21.14,-175.2,11],["Auckland",-36.85,174.76,11.3],["Christchurch",-43.53,172.64,11.6],["Fiji",-18.14,178.44,12],["Marshall Islands",7.1,171.38,12.4],["Solomon Islands",-9.43,159.95,12.8],["Sydney",-33.87,151.21,13.1],["Melbourne",-37.81,144.96,13.35],["Adelaide",-34.93,138.6,13.6],["Brisbane",-27.47,153.03,14],["Papua New Guinea",-9.44,147.18,14.35],["Guam",13.44,144.79,14.7],["Tokyo",35.68,139.69,15.05],["Seoul",37.57,126.98,15.35],["Manila",14.6,120.98,15.8],["Perth",-31.95,115.86,16.2],["Singapore",1.35,103.82,16.5],["Hong Kong",22.32,114.17,16.75],["Ulaanbaatar",47.9,106.9,17],["Hanoi",21.03,105.85,17.3],["Bangkok",13.76,100.5,17.55],["Dhaka",23.81,90.41,18],["Kathmandu",27.72,85.32,18.25],["New Delhi",28.61,77.21,18.5],["Sri Lanka",6.93,79.86,18.8],["Mumbai",19.08,72.88,19.05],["Tashkent",41.3,69.24,19.4],["Dubai",25.2,55.27,20],["Tbilisi",41.72,44.83,20.3],["Nairobi",-1.29,36.82,20.8],["Madagascar",-18.88,47.5,21.1],["Istanbul",41.01,28.98,21.5],["Bethlehem",31.7,35.2,21.8],["Cairo",30.04,31.24,22],["Athens",37.98,23.73,22.2],["Helsinki",60.17,24.94,22.4],["Cape Town",-33.92,18.42,22.75],["Lagos",6.52,3.38,23.05],["Rome",41.9,12.5,23.25],["Berlin",52.52,13.4,23.4],["Paris",48.86,2.35,23.55],["Madrid",40.42,-3.7,23.7],["London",51.51,-.13,24],["Dublin",53.35,-6.26,24.2],["Lisbon",38.72,-9.14,24.4],["Reykjavik",64.15,-21.94,24.8],["The Azores",37.74,-25.67,25.2],["Greenland",64.18,-51.7,26]];
 var yr=(function(){var d=new Date(now());return d.getUTCMonth()<6?d.getUTCFullYear()-1:d.getUTCFullYear();})(),D0=Date.UTC(yr,11,24),T0=D0+(27+5/60)*HR,TOLD=D0+26.5*HR,STEP=5*MIN;/* same pace as before until 15.638 UTC, then slower so he lands at 11 PM NST */function wh(h){return h<=17.956?9+(h-9)*12.6/17:15.638+(h-17.956)*(25.6-15.638)/(26-17.956);}
 var E=WLD.map(function(w){return{n:w[0],ll:[w[2],w[1]],t:D0+wh(w[3])*HR,nl:-1};}).concat(NLD.map(function(s,i){return{n:s[0],ll:[s[2],s[1]],t:T0+i*STEP,nl:i};}));
-var NW0=WLD.length,NE=E.length,TEND=T0+(NLD.length-1)*STEP+2*MIN,OUT=[-79.4,48];
+/* after Labrador City he keeps going across the rest of Canada (Eddie, Dec 24, 2026), Vancouver last at 3:30 AM NST = midnight there */
+var CAN=[["Charlottetown",46.24,-63.13],["Halifax",44.65,-63.58],["Fredericton",45.96,-66.64],["Quebec City",46.81,-71.21],["Montreal",45.51,-73.57],["Ottawa",45.42,-75.7],["Toronto",43.65,-79.38],["Iqaluit",63.75,-68.52],["Winnipeg",49.9,-97.14],["Regina",50.45,-104.62],["Saskatoon",52.13,-106.67],["Edmonton",53.55,-113.49],["Calgary",51.05,-114.07],["Yellowknife",62.45,-114.37],["Whitehorse",60.72,-135.06],["Victoria",48.43,-123.37],["Vancouver",49.28,-123.12]],NLE=E.length-1,TC=E[NLE].t+2*STEP;
+E=E.concat(CAN.map(function(s,i){return{n:s[0],ll:[s[2],s[1]],t:TC+i*STEP,nl:-1,ca:1};}));
+var NW0=WLD.length,NE=E.length,TEND=E[NE-1].t+2*MIN,OUT=[-123,84];
 /* unwrap longitudes so the path never jumps across the date line */
 for(var i=1;i<NE;i++){while(E[i].ll[0]-E[i-1].ll[0]>180)E[i].ll[0]-=360;while(E[i].ll[0]-E[i-1].ll[0]<-180)E[i].ll[0]+=360;}
 var R=Math.PI/180;
@@ -651,8 +654,8 @@ function state(){var t=now();if(t<E[0].t)return{ph:'pre',t:t,i:-1,g:0,ll:E[0].ll
   else if(t<TX){var z=hs(t),p=hat_(z);return{ph:'hold',dl:1,t:t,i:NW0-1,g:.5,s:z,ll:p,a:gl.ll,b:HIN,h:brg(p,hat_(z+3)),tn:hturn(z)};}
   else{var g1=ease((t-TX)/(T0-TX));return{ph:'fly',dl:2,t:t,i:NW0-1,g:g1,ll:gc(HOUT,sj.ll,g1),a:HOUT,b:sj.ll};}}
  var i=0;while(i<NE-1&&E[i+1].t<=t)i++;var A=E[i],B=E[i+1];if(!B)return{ph:'stop',t:t,i:i,g:0,ll:A.ll,a:A.ll,b:OUT};
- var dw=A.nl>=0?.3:.12,f=(t-A.t)/(B.t-A.t);if(f<dw)return{ph:'stop',t:t,i:i,g:0,f:f/dw,ll:A.ll,a:A.ll,b:B.ll};
- var g=A.nl>=0?ease((f-dw)/(1-dw)):(f-dw)/(1-dw);return{ph:'fly',t:t,i:i,g:g,ll:gc(A.ll,B.ll,g),a:A.ll,b:B.ll};}
+ var CZ=A.nl>=0||A.ca,dw=CZ?.3:.12,f=(t-A.t)/(B.t-A.t);if(f<dw)return{ph:'stop',t:t,i:i,g:0,f:f/dw,ll:A.ll,a:A.ll,b:B.ll};
+ var g=CZ?ease((f-dw)/(1-dw)):(f-dw)/(1-dw);return{ph:'fly',t:t,i:i,g:g,ll:gc(A.ll,B.ll,g),a:A.ll,b:B.ll};}
 function isAST(l){return l[1]>51.6&&l[0]<-57.1;}
 function tl(ts,ast){return new Intl.DateTimeFormat('en-US',{timeZone:ast?'America/Goose_Bay':TZ,hour:'numeric',minute:'2-digit'}).format(ts)+(ast?' AST':' NST');}
 function cd(ms){var s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60;s%=60;return(h?h+':'+('0'+m).slice(-2):m)+':'+('0'+s).slice(-2);}
@@ -666,20 +669,21 @@ function rate(w){var p=(w.ph||'').toLowerCase(),g=w.g||w.ws||0;
  if(/snow|flurr/.test(p))return'❄️ Perfect sleigh weather!';if(g>=45)return'🌬️ A little bumpy up there.';return'✨ Smooth flying!';}
 var WN={N:'north',S:'south',E:'east',W:'west',NE:'northeast',NW:'northwest',SE:'southeast',SW:'southwest',NNE:'north',ENE:'east',ESE:'east',SSE:'south',SSW:'south',WSW:'west',WNW:'west',NNW:'north'};
 var WXI=-1;
-function panel(S){var L=E[S.i],nx=E[S.i+1],inNL=S.t>=T0,n=inNL?Math.min(30,(L.nl<0?0:L.nl+1)):0,wi;
+function panel(S){var L=E[S.i],nx=E[S.i+1],inNL=S.t>=T0,ca=S.i>NLE&&S.ph!=='done',cn=S.i-NLE,n=inNL?(S.i>NLE?30:Math.min(30,(L.nl<0?0:L.nl+1))):0,wi;
  if(S.ph==='pre'){set('v1','The North Pole');set('d1','Packing the sleigh');set('k2','Takes off in');set('v2',cd(E[0].t-S.t));set('d2','The reindeer are warming up');}
  else{set('v1',L.n);set('d1',(S.i?'Visited at ':'Took off at ')+tl(L.t,L.nl>=0&&isAST(L.ll)));
   if(S.ph==='hold'){set('v1','Off Newfoundland');set('d1','Circling east of St. John’s');set('k2','Holding pattern');set('v2','Cleared for 11:30');set('d2','Starts his approach in '+cd(TX-S.t));}
   else if(S.dl===2){set('v1','Off Newfoundland');set('d1','Cleared by Elf ATC');set('k2','On approach to');set('v2','St. John’s');set('d2','Arriving in '+cd(T0-S.t));}
   else if(S.dl===1&&S.ph==='fly'){set('k2','Weather delay: too clear!');set('v2','Rerouted offshore');set('d2','Entering a holding pattern');}
-  else if(S.ph==='stop'&&S.i>0){set('k2','Delivering gifts in');set('v2',L.n);set('d2',nx?'Next stop: '+nx.n:'Last stop in N.L.!');}
+  else if(S.ph==='stop'&&S.i>0){set('k2','Delivering gifts in');set('v2',L.n);set('d2',nx?'Next stop: '+nx.n:'Last stop of the night!');}
   else if(nx&&S.ph==='fly'){set('k2','Heading to');set('v2',nx.n);set('d2','Arriving in '+cd(nx.t-S.t));}
   else if(nx){set('k2','Heading to');set('v2',nx.n);set('d2','Arriving in '+cd(nx.t-S.t));}
-  else{set('k2','Merry Christmas!');set('v2','Off across Canada');set('d2','Every stop in N.L. is done. Sleep tight!');}}
- set('v3',Math.floor(gifts(S)+(inNL?PLN*617+n*2203:0)).toLocaleString('en-US'));set('d3',inNL?PLN.toLocaleString('en-US')+' N.L. places visited':(S.dl?'On hold until 11:35 PM':'And counting!'));$('dly').style.display=S.dl?'':'none';var gr=S.dl===2;$('dly').style.background=gr?'linear-gradient(180deg,#23B35B,#0F7F3C)':'linear-gradient(180deg,#FFD84F,#F2B92B)';$('dly').style.color=gr?'#fff':'#2A2100';$('hn').style.background=gr?'linear-gradient(180deg,#23B35B,#0F7F3C)':'';if(S.dl){set('dl1',S.dl===2?'Elf ATC has released Santa!':'Elf ATC has cleared Santa for 11:30 PM!');set('dl2',S.dl===2?'He’s on his approach to Newfoundland. First gifts in St. John’s at 11:35 PM.':'The delay is clearing up! He starts his approach at 11:30 and lands in St. John’s at 11:35 PM.');}
+  else{set('k2','Merry Christmas!');set('v2','Heading home');set('d2','Back to the North Pole. Sleep tight!');}}
+ set('v3',Math.floor(gifts(S)+(inNL?PLN*617+n*2203+Math.round(36800000*Math.max(0,Math.min(1,(S.t-TC)/(E[NE-1].t+2*MIN-TC)))):0)).toLocaleString('en-US'));set('d3',inNL?PLN.toLocaleString('en-US')+' N.L. places visited':(S.dl?'On hold until 11:35 PM':'And counting!'));$('dly').style.display=S.dl?'':'none';var gr=S.dl===2;$('dly').style.background=gr?'linear-gradient(180deg,#23B35B,#0F7F3C)':'linear-gradient(180deg,#FFD84F,#F2B92B)';$('dly').style.color=gr?'#fff':'#2A2100';$('hn').style.background=gr?'linear-gradient(180deg,#23B35B,#0F7F3C)':'';if(S.dl){set('dl1',S.dl===2?'Elf ATC has released Santa!':'Elf ATC has cleared Santa for 11:30 PM!');set('dl2',S.dl===2?'He’s on his approach to Newfoundland. First gifts in St. John’s at 11:35 PM.':'The delay is clearing up! He starts his approach at 11:30 and lands in St. John’s at 11:35 PM.');}
  if(!inNL){set('k4','Lands in Newfoundland');set('v4',cd(T0-S.t));set('d4',(S.dl?'New time: ':'First stop: ')+'St. John’s, '+tl(T0));$('b4').style.display='none';}
+ else if(ca){set('k4','Across Canada');set('v4',cn+' of '+CAN.length);set('d4',cn<CAN.length?'Last stop: Vancouver':'All done!');$('b4').style.display='';$('b4').firstChild.style.width=cn/CAN.length*100+'%';}
  else{set('k4','N.L. stops');set('v4',n+' of 30');set('d4',n<30?'Last stop: Labrador City':'All done!');$('b4').style.display='';$('b4').firstChild.style.width=n/30*100+'%';}
- if(!inNL||S.ph==='done'){wi=Math.floor(Date.now()/8000)%NLD.length;for(var z=0;z<NLD.length&&!WX[wi];z++)wi=(wi+1)%NLD.length;}/* before he lands: every stop's weather in turn, 8 s each */
+ if(!inNL||S.i>NLE||(S.i===NLE&&S.ph==='fly')){wi=Math.floor(Date.now()/8000)%NLD.length;for(var z=0;z<NLD.length&&!WX[wi];z++)wi=(wi+1)%NLD.length;}/* before he lands: every stop's weather in turn, 8 s each */
  else wi=Math.max(0,S.ph==='fly'?nx.nl:L.nl);
  if(wi!==WXI){WXI=wi;var we=$('wx');we.classList.remove('sw');void we.offsetWidth;we.classList.add('sw');$('wp').style.fontSize=NLD[wi][0].length>19?'31px':'';}
  set('wp',NLD[wi][0]);var w=WX[wi];
@@ -769,18 +773,18 @@ map.on('load',function(){
   NLD.forEach(function(_,m){var a=PL.filter(function(o){return o.s===m;}).sort(function(x,y){return x.d-y.d;});a.forEach(function(o,j){o.t=T0+m*STEP+(j+1)/(a.length+1)*STEP*.8;});});dirty='';ALL=PL;AZ=PL.slice();BYT=PL.slice().sort(function(a,b){return a.t-b.t;});BYT.forEach(function(o,j){o.j=j;});var ct={};ALL.forEach(function(o){ct[o.n]=(ct[o.n]||0)+1;});ALL.forEach(function(o){if(ct[o.n]>1&&NLD[o.s][0]!==o.n)o.x=' near '+NLD[o.s][0].replace('Happy Valley-','');});var sn={};BYT=BYT.filter(function(o){var k=o.n+(o.x||'');if(sn[k])return false;sn[k]=1;return true;});BYT.forEach(function(o,j){o.j=j;});ALL=PL.filter(function(o){return BYT.indexOf(o)>=0;});AZ=ALL.slice();var kp=[];PL=PL.filter(function(o){if(kp.some(function(k){return km(k.ll,o.ll)<5;}))return false;kp.push(o);return true;});}).catch(function(){});
  ready=true;});
 function J(u){return fetch(u,{cache:u.indexOf('/santa')>0?'no-store':'default'}).then(function(r){if(!r.ok)throw r;return r.json();});}
-(function wx(){J(DATA_URL).then(function(d){if(d.v&&d.v>3&&!q.has('t')){location.reload();return;}(d.stops||[]).forEach(function(s,i){if(s.wx)WX[i]=s.wx;});setTimeout(wx,MIN);}).catch(function(){setTimeout(wx,3000);});})();
+(function wx(){J(DATA_URL).then(function(d){if(d.v&&d.v>4&&!q.has('t')){location.reload();return;}(d.stops||[]).forEach(function(s,i){if(s.wx)WX[i]=s.wx;});setTimeout(wx,MIN);}).catch(function(){setTimeout(wx,3000);});})();
 var ALL=[],AZ=[],BYT=[],RH=40,POOL=[],lpos=null;
 ['Dasher','Dancer','Prancer','Vixen','Comet','Cupid','Donner','Blitzen','Rudolph'].forEach(function(n){var e=document.createElement('div');e.className='n';e.textContent=n;$('deer').appendChild(e);});
 for(i=0;i<14;i++){var rw=document.createElement('div');rw.className='row';rw.innerHTML='<span></span><i></i>';$('lr').appendChild(rw);POOL.push(rw);}
 /* world phase: A to Z, position from the clock so each TV turn carries on; NL phase: visiting order, current place in the middle */
-function list(S,ts,dt){if(!ALL.length)return;var nl=S.t>=T0&&S.ph!=='done',A=nl?BYT:AZ,n=A.length,off,h=$('lv').clientHeight||420,cur=-1;
+function list(S,ts,dt){if(!ALL.length)return;var nl=S.t>=T0&&S.i<=NLE,A=nl?BYT:AZ,n=A.length,off,h=$('lv').clientHeight||420,cur=-1;
  if(nl){for(cur=Math.max(0,PLN-1);cur+1<n&&A[cur+1].t<=S.t;)cur++;while(cur>0&&A[cur].t>S.t)cur--;var w=cur*RH-h/2+RH/2;if(lpos==null||Math.abs(w-lpos)>900)lpos=w;lpos+=(w-lpos)*(1-Math.exp(-dt/500));off=lpos;}
  else off=(Date.now()/1000*20)%(n*RH);
  var f=Math.floor(off/RH);$('lr').style.transform='translateY('+(-(off-f*RH))+'px)';
  POOL.forEach(function(r,k){var j=f+k;if(!nl)j=((j%n)+n)%n;var o=A[j],key=o?j+'|'+(o.t<=S.t)+(j===cur)+nl:'x';if(r._k===key&&r._p===k)return;r._k=key;r._p=k;r.style.top=k*RH+'px';if(!o){r.style.visibility='hidden';return;}r.style.visibility='';
   var v=o.t<=S.t;r.className='row'+(j===cur?' nw':(v?' v0':''));var sp=r.firstChild;sp.style.fontSize='';sp.textContent=(v?'✓ ':'')+o.n;if(o.x){var em=document.createElement('small');em.textContent=o.x;sp.appendChild(em);}r.lastChild.textContent=tl(o.t,isAST(o.ll)).replace(/ (NST|AST)$/,'');if(sp.scrollWidth>sp.clientWidth)sp.style.fontSize=Math.max(18,Math.floor(26*sp.clientWidth/sp.scrollWidth))+'px';});
- set('lc',nl?PLN.toLocaleString('en-US')+' of '+n.toLocaleString('en-US')+' places visited':(S.ph==='done'?'All '+n.toLocaleString('en-US')+' places visited!':n.toLocaleString('en-US')+' places, times for tonight'));}
+ set('lc',nl?PLN.toLocaleString('en-US')+' of '+n.toLocaleString('en-US')+' places visited':(S.i>NLE?'All '+n.toLocaleString('en-US')+' places visited!':n.toLocaleString('en-US')+' places, times for tonight'));}
 var cam=null,prev=performance.now(),dirty='',lp=0,lt=0,hd=null;
 function sources(S){var key=S.i+S.ph+Math.floor(S.t/8000)+PL.length;var done=[];
  if(performance.now()-lt>120){lt=performance.now();var c=[];if(S.i>=0){for(var j=Math.max(0,S.i-9);j<S.i;j++)c=c.concat(leg(E[j].ll,E[j+1].ll,1));if(S.ph==='hold'||S.dl===2){c=c.concat(leg(E[NW0-1].ll,HIN,1));if(S.ph==='hold')for(var u=0;u<=Math.min(HP,S.s);u+=8)c.push(hat_(u));else for(u=0;u<=HX;u+=8)c.push(hat_(u));}if(S.ph==='hold'){c.push(S.s<HP?S.ll:HIN);}else if(S.ph!=='done')c=c.concat(leg(S.a,S.b,Math.max(.001,S.g)));}map.getSource('done').setData(c.length>1?LN(c):FC([]));}
@@ -799,6 +803,7 @@ function target(S,ts){var d=km(S.a,S.b),nl=S.i>=NW0||(S.i===NW0-1&&S.g>.8),h=brg
  if(S.ph==='hold')return{c:[HC[0]-.75,HC[1]-.1],z:6.75,p:48,b:Math.sin(ts/26000)*5,h:S.h};
  if(S.dl===1)return{c:S.ll,z:6.5,p:62,b:Math.sin(ts/21000)*6,h:h};
  if(S.dl===2)return{c:S.ll,z:6.75+2.55*S.g,p:48+27*S.g,b:Math.sin(ts/21000)*7,h:h};
+ if(S.i>NLE)return{c:S.ll,z:7.9-1.4*Math.sin(Math.PI*S.g),p:75,b:Math.sin(ts/21000)*7,h:h};
  if(nl){z=9.3-Math.max(0,Math.min(1.5,Math.log2(Math.max(1,d)/60)))*Math.sin(Math.PI*S.g);p=75;}
  else{z=S.ph==='stop'?6.7:6.5-Math.min(.25,d/9000)*Math.sin(Math.PI*S.g);p=75;z+=Math.sin(ts/16000)*.1;}
  return{c:S.ll,z:z,p:p,b:Math.sin(ts/21000)*9,h:h};}
