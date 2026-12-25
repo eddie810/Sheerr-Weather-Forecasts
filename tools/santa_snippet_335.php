@@ -67,7 +67,7 @@ add_action( 'rest_api_init', function () {
 		foreach ( sw_santa_stops() as $i => $s ) {
 			$st[] = array( 'name' => $s[0], 'lat' => $s[1], 'lon' => $s[2], 'wx' => $w['wx'][ $i ] ?? null );
 		}
-		$r = rest_ensure_response( array( 'ok' => true, 'built' => $w['built'] ?? 0, 'stops' => $st ) );
+		$r = rest_ensure_response( array( 'ok' => true, 'v' => 3, 'built' => $w['built'] ?? 0, 'stops' => $st ) );
 		$r->header( 'Cache-Control', 'no-store' );
 		$r->header( 'Access-Control-Allow-Origin', '*' );
 		$r->header( 'X-LiteSpeed-Cache-Control', 'no-cache' );
@@ -676,7 +676,7 @@ function panel(S){var L=E[S.i],nx=E[S.i+1],inNL=S.t>=T0,n=inNL?Math.min(30,(L.nl
   else if(nx&&S.ph==='fly'){set('k2','Heading to');set('v2',nx.n);set('d2','Arriving in '+cd(nx.t-S.t));}
   else if(nx){set('k2','Heading to');set('v2',nx.n);set('d2','Arriving in '+cd(nx.t-S.t));}
   else{set('k2','Merry Christmas!');set('v2','Off across Canada');set('d2','Every stop in N.L. is done. Sleep tight!');}}
- set('v3',Math.floor(gifts(S)+(inNL?PLN*617+n*2203:0)).toLocaleString('en-US'));set('d3',inNL?PLN.toLocaleString('en-US')+' N.L. places visited':(S.dl?'On hold until 11:35 PM':'And counting!'));$('dly').style.display=S.dl?'':'none';if(S.dl){set('dl1',S.dl===2?'Elf ATC has released Santa!':'Elf ATC has cleared Santa for 11:30 PM!');set('dl2',S.dl===2?'He’s on his approach to Newfoundland. First gifts in St. John’s at 11:35 PM.':'The delay is clearing up! He starts his approach at 11:30 and lands in St. John’s at 11:35 PM.');}
+ set('v3',Math.floor(gifts(S)+(inNL?PLN*617+n*2203:0)).toLocaleString('en-US'));set('d3',inNL?PLN.toLocaleString('en-US')+' N.L. places visited':(S.dl?'On hold until 11:35 PM':'And counting!'));$('dly').style.display=S.dl?'':'none';var gr=S.dl===2;$('dly').style.background=gr?'linear-gradient(180deg,#23B35B,#0F7F3C)':'linear-gradient(180deg,#FFD84F,#F2B92B)';$('dly').style.color=gr?'#fff':'#2A2100';$('hn').style.background=gr?'linear-gradient(180deg,#23B35B,#0F7F3C)':'';if(S.dl){set('dl1',S.dl===2?'Elf ATC has released Santa!':'Elf ATC has cleared Santa for 11:30 PM!');set('dl2',S.dl===2?'He’s on his approach to Newfoundland. First gifts in St. John’s at 11:35 PM.':'The delay is clearing up! He starts his approach at 11:30 and lands in St. John’s at 11:35 PM.');}
  if(!inNL){set('k4','Lands in Newfoundland');set('v4',cd(T0-S.t));set('d4',(S.dl?'New time: ':'First stop: ')+'St. John’s, '+tl(T0));$('b4').style.display='none';}
  else{set('k4','N.L. stops');set('v4',n+' of 30');set('d4',n<30?'Last stop: Labrador City':'All done!');$('b4').style.display='';$('b4').firstChild.style.width=n/30*100+'%';}
  if(!inNL||S.ph==='done'){wi=Math.floor(Date.now()/8000)%NLD.length;for(var z=0;z<NLD.length&&!WX[wi];z++)wi=(wi+1)%NLD.length;}/* before he lands: every stop's weather in turn, 8 s each */
@@ -769,7 +769,7 @@ map.on('load',function(){
   NLD.forEach(function(_,m){var a=PL.filter(function(o){return o.s===m;}).sort(function(x,y){return x.d-y.d;});a.forEach(function(o,j){o.t=T0+m*STEP+(j+1)/(a.length+1)*STEP*.8;});});dirty='';ALL=PL;AZ=PL.slice();BYT=PL.slice().sort(function(a,b){return a.t-b.t;});BYT.forEach(function(o,j){o.j=j;});var ct={};ALL.forEach(function(o){ct[o.n]=(ct[o.n]||0)+1;});ALL.forEach(function(o){if(ct[o.n]>1&&NLD[o.s][0]!==o.n)o.x=' near '+NLD[o.s][0].replace('Happy Valley-','');});var sn={};BYT=BYT.filter(function(o){var k=o.n+(o.x||'');if(sn[k])return false;sn[k]=1;return true;});BYT.forEach(function(o,j){o.j=j;});ALL=PL.filter(function(o){return BYT.indexOf(o)>=0;});AZ=ALL.slice();var kp=[];PL=PL.filter(function(o){if(kp.some(function(k){return km(k.ll,o.ll)<5;}))return false;kp.push(o);return true;});}).catch(function(){});
  ready=true;});
 function J(u){return fetch(u,{cache:u.indexOf('/santa')>0?'no-store':'default'}).then(function(r){if(!r.ok)throw r;return r.json();});}
-(function wx(){J(DATA_URL).then(function(d){if(d.v&&d.v>2&&!q.has('t')){location.reload();return;}(d.stops||[]).forEach(function(s,i){if(s.wx)WX[i]=s.wx;});setTimeout(wx,MIN);}).catch(function(){setTimeout(wx,3000);});})();
+(function wx(){J(DATA_URL).then(function(d){if(d.v&&d.v>3&&!q.has('t')){location.reload();return;}(d.stops||[]).forEach(function(s,i){if(s.wx)WX[i]=s.wx;});setTimeout(wx,MIN);}).catch(function(){setTimeout(wx,3000);});})();
 var ALL=[],AZ=[],BYT=[],RH=40,POOL=[],lpos=null;
 ['Dasher','Dancer','Prancer','Vixen','Comet','Cupid','Donner','Blitzen','Rudolph'].forEach(function(n){var e=document.createElement('div');e.className='n';e.textContent=n;$('deer').appendChild(e);});
 for(i=0;i<14;i++){var rw=document.createElement('div');rw.className='row';rw.innerHTML='<span></span><i></i>';$('lr').appendChild(rw);POOL.push(rw);}
