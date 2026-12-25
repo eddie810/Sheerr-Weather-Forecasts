@@ -817,7 +817,7 @@ function frame(ts){requestAnimationFrame(frame);var dt=Math.min(120,ts-prev);pre
  sources(S);if(ts-lp>200){lp=ts;panel(S);}}
 requestAnimationFrame(frame);map.on('error',function(e){console.log('maperr',e&&e.error&&e.error.message);});
 /* carols: our own recordings of public-domain tunes; position comes from the clock so each TV turn carries on. ?mute, ?vol=0-100 */
-(function(){if(q.has('mute'))return;var a=new Audio('https://sheerrweather.ca/wp-content/uploads/2026/12/sheerr-santa-carols-2026.mp3'),v=q.has('vol')?Math.max(0,Math.min(1,+q.get('vol')/100)):.7,b=null;a.loop=true;a.preload='auto';a.volume=v;window.SWM=a;
+(function(){if(q.has('mute'))return;var a=new Audio('https://sheerrweather.ca/wp-content/uploads/2026/12/sheerr-santa-carols-7.mp3'),v=q.has('vol')?Math.max(0,Math.min(1,+q.get('vol')/100)):.7,b=null;a.loop=true;a.preload='auto';a.volume=v;window.SWM=a;
  function go(){return a.play().then(function(){if(a.duration)a.currentTime=(Date.now()/1000)%a.duration;if(b){b.remove();b=null;}});}
  function tap(){go().catch(function(){});}
  a.addEventListener('loadedmetadata',function(){go().catch(function(){['pointerdown','keydown'].forEach(function(e){addEventListener(e,tap,{once:true});});
