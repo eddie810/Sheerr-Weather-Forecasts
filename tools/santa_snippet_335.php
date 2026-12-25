@@ -232,7 +232,7 @@ var world=document.getElementById('world'),base=document.getElementById('base'),
 [base,trail].forEach(function(c){c.width=MW;c.height=MH;});
 world.style.width=MW+'px';world.style.height=MH+'px';
 STOPS.forEach(function(s){s.xy=P(s[1],s[2]);});
-function T0(){var d=new Date(now()),y=d.getUTCFullYear();if(d.getUTCMonth()<6)y--;return Date.UTC(y,11,24,27,30,0);}
+function T0(){var d=new Date(now()),y=d.getUTCFullYear();if(d.getUTCMonth()<6)y--;return Date.UTC(y,11,24,27,5,0);}
 function isAST(s){return s[1]>51.6&&s[2]<-57.1;}
 function tl(ts,ast){return new Intl.DateTimeFormat('en-US',{timeZone:ast?'America/Goose_Bay':TZ,hour:'numeric',minute:'2-digit'}).format(new Date(ts))+(ast?' AST':' NST');}
 /* ---------- sky + snow ---------- */
@@ -450,7 +450,7 @@ var speed=+q.get('speed')||1,t0real=Date.now(),t0sim=q.get('t')?Date.parse(q.get
 function now(){return t0sim+(Date.now()-t0real)*speed;}
 var STOPS=[["St. John’s",47.56,-52.71],["Ferryland",47.02,-52.89],["Carbonear",47.74,-53.21],["Placentia",47.24,-53.96],["Clarenville",48.16,-53.97],["Bonavista",48.65,-53.11],["Marystown",47.17,-55.15],["Harbour Breton",47.48,-55.8],["Gander",48.95,-54.61],["Twillingate",49.65,-54.76],["Grand Falls-Windsor",48.93,-55.66],["Baie Verte",49.93,-56.19],["St. Anthony",51.37,-55.58],["Port Saunders",50.64,-57.3],["Rocky Harbour",49.65,-57.91],["Deer Lake",49.17,-57.43],["Corner Brook",48.95,-57.95],["Stephenville",48.55,-58.58],["Burgeo",47.6,-57.62],["Port aux Basques",47.57,-59.14],["L’Anse-au-Loup",51.52,-56.83],["Mary’s Harbour",52.31,-55.84],["Cartwright",53.71,-57.02],["Rigolet",54.18,-58.43],["Happy Valley-Goose Bay",53.3,-60.42],["Makkovik",55.08,-59.17],["Hopedale",55.46,-60.21],["Nain",56.54,-61.69],["Churchill Falls",53.53,-63.97],["Labrador City",52.94,-66.91]];
 var N=STOPS.length,STEP=5*60000,DWELL=0.32,WX={};
-function T0(){var d=new Date(now()),y=d.getUTCFullYear();if(d.getUTCMonth()<6)y--;return Date.UTC(y,11,24,27,30,0);}
+function T0(){var d=new Date(now()),y=d.getUTCFullYear();if(d.getUTCMonth()<6)y--;return Date.UTC(y,11,24,27,5,0);}
 function isAST(s){return s[1]>51.6&&s[2]<-57.1;}
 function tl(ts,ast){return new Intl.DateTimeFormat('en-US',{timeZone:ast?'America/Goose_Bay':TZ,hour:'numeric',minute:'2-digit'}).format(new Date(ts))+(ast?' AST':' NST');}
 
@@ -605,7 +605,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#030817}
 <div id="deer"><div class="k">The team</div></div>
 <div id="list"><div id="lh"><div class="k">Santa’s N.L. list</div><div class="c" id="lc">Loading…</div></div><div id="lv"><div id="lr"></div></div></div>
 <div id="wx"><div class="k">Santa’s flying weather</div><div class="p" id="wp">St. John’s</div><div class="r"><div id="wt">--</div><div id="wd"></div></div><div id="rate"></div></div>
-<div id="dly" style="display:none;position:absolute;left:316px;width:1152px;top:176px;padding:15px 24px 17px;border-radius:16px;background:linear-gradient(180deg,#FFD84F,#F2B92B);color:#2A2100;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)"><div style="font:800 42px/1 'Barlow Condensed';text-transform:uppercase">Santa’s flight is delayed: it’s too clear!</div><div style="font:700 25px/1.2 'Source Sans 3';margin-top:7px">Holding off the coast until 12:00 AM in St. John’s. All N.L. stops are 1 hour later.</div></div>
+<div id="dly" style="display:none;position:absolute;left:316px;width:1152px;top:176px;padding:15px 24px 17px;border-radius:16px;background:linear-gradient(180deg,#FFD84F,#F2B92B);color:#2A2100;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)"><div style="font:800 42px/1 'Barlow Condensed';text-transform:uppercase" id="dl1"></div><div style="font:700 25px/1.2 'Source Sans 3';margin-top:7px" id="dl2"></div></div>
 <div id="hud">
 <div style="width:410px"><div class="k">Santa last seen</div><div class="v" id="v1"></div><div class="d" id="d1"></div></div>
 <div style="width:520px" id="hn"><div class="k" id="k2">Heading to</div><div class="v" id="v2"></div><div class="d" id="d2"></div></div>
@@ -626,14 +626,14 @@ function now(){return t0s+(Date.now()-t0r)*speed;}
 var HR=3600000,MIN=60000,NLD=[["St. John’s",47.56,-52.71],["Ferryland",47.02,-52.89],["Carbonear",47.74,-53.21],["Placentia",47.24,-53.96],["Clarenville",48.16,-53.97],["Bonavista",48.65,-53.11],["Marystown",47.17,-55.15],["Harbour Breton",47.48,-55.8],["Gander",48.95,-54.61],["Twillingate",49.65,-54.76],["Grand Falls-Windsor",48.93,-55.66],["Baie Verte",49.93,-56.19],["St. Anthony",51.37,-55.58],["Port Saunders",50.64,-57.3],["Rocky Harbour",49.65,-57.91],["Deer Lake",49.17,-57.43],["Corner Brook",48.95,-57.95],["Stephenville",48.55,-58.58],["Burgeo",47.6,-57.62],["Port aux Basques",47.57,-59.14],["L’Anse-au-Loup",51.52,-56.83],["Mary’s Harbour",52.31,-55.84],["Cartwright",53.71,-57.02],["Rigolet",54.18,-58.43],["Happy Valley-Goose Bay",53.3,-60.42],["Makkovik",55.08,-59.17],["Hopedale",55.46,-60.21],["Nain",56.54,-61.69],["Churchill Falls",53.53,-63.97],["Labrador City",52.94,-66.91]];
 /* world lead-in: hours UTC on Dec 24, near local midnight */
 var WLD=[["The North Pole",84,-60,9],["Kiritimati",1.87,-157.4,10],["Samoa",-13.83,-171.77,10.6],["Tonga",-21.14,-175.2,11],["Auckland",-36.85,174.76,11.3],["Christchurch",-43.53,172.64,11.6],["Fiji",-18.14,178.44,12],["Marshall Islands",7.1,171.38,12.4],["Solomon Islands",-9.43,159.95,12.8],["Sydney",-33.87,151.21,13.1],["Melbourne",-37.81,144.96,13.35],["Adelaide",-34.93,138.6,13.6],["Brisbane",-27.47,153.03,14],["Papua New Guinea",-9.44,147.18,14.35],["Guam",13.44,144.79,14.7],["Tokyo",35.68,139.69,15.05],["Seoul",37.57,126.98,15.35],["Manila",14.6,120.98,15.8],["Perth",-31.95,115.86,16.2],["Singapore",1.35,103.82,16.5],["Hong Kong",22.32,114.17,16.75],["Ulaanbaatar",47.9,106.9,17],["Hanoi",21.03,105.85,17.3],["Bangkok",13.76,100.5,17.55],["Dhaka",23.81,90.41,18],["Kathmandu",27.72,85.32,18.25],["New Delhi",28.61,77.21,18.5],["Sri Lanka",6.93,79.86,18.8],["Mumbai",19.08,72.88,19.05],["Tashkent",41.3,69.24,19.4],["Dubai",25.2,55.27,20],["Tbilisi",41.72,44.83,20.3],["Nairobi",-1.29,36.82,20.8],["Madagascar",-18.88,47.5,21.1],["Istanbul",41.01,28.98,21.5],["Bethlehem",31.7,35.2,21.8],["Cairo",30.04,31.24,22],["Athens",37.98,23.73,22.2],["Helsinki",60.17,24.94,22.4],["Cape Town",-33.92,18.42,22.75],["Lagos",6.52,3.38,23.05],["Rome",41.9,12.5,23.25],["Berlin",52.52,13.4,23.4],["Paris",48.86,2.35,23.55],["Madrid",40.42,-3.7,23.7],["London",51.51,-.13,24],["Dublin",53.35,-6.26,24.2],["Lisbon",38.72,-9.14,24.4],["Reykjavik",64.15,-21.94,24.8],["The Azores",37.74,-25.67,25.2],["Greenland",64.18,-51.7,26]];
-var yr=(function(){var d=new Date(now());return d.getUTCMonth()<6?d.getUTCFullYear()-1:d.getUTCFullYear();})(),D0=Date.UTC(yr,11,24),T0=D0+27.5*HR,TOLD=D0+26.5*HR,STEP=5*MIN;/* same pace as before until 15.638 UTC, then slower so he lands at 11 PM NST */function wh(h){return h<=17.956?9+(h-9)*12.6/17:15.638+(h-17.956)*(25.6-15.638)/(26-17.956);}
+var yr=(function(){var d=new Date(now());return d.getUTCMonth()<6?d.getUTCFullYear()-1:d.getUTCFullYear();})(),D0=Date.UTC(yr,11,24),T0=D0+(27+5/60)*HR,TOLD=D0+26.5*HR,STEP=5*MIN;/* same pace as before until 15.638 UTC, then slower so he lands at 11 PM NST */function wh(h){return h<=17.956?9+(h-9)*12.6/17:15.638+(h-17.956)*(25.6-15.638)/(26-17.956);}
 var E=WLD.map(function(w){return{n:w[0],ll:[w[2],w[1]],t:D0+wh(w[3])*HR,nl:-1};}).concat(NLD.map(function(s,i){return{n:s[0],ll:[s[2],s[1]],t:T0+i*STEP,nl:i};}));
 var NW0=WLD.length,NE=E.length,TEND=T0+(NLD.length-1)*STEP+2*MIN,OUT=[-79.4,48];
 /* unwrap longitudes so the path never jumps across the date line */
 for(var i=1;i<NE;i++){while(E[i].ll[0]-E[i-1].ll[0]>180)E[i].ll[0]-=360;while(E[i].ll[0]-E[i-1].ll[0]<-180)E[i].ll[0]+=360;}
 var R=Math.PI/180;
 /* weather delay (Eddie, Dec 24, 2026): too clear, so he flies an airplane holding pattern (right turns) off the Avalon from TH to TX, then lands at T0 */
-var TH=D0+26.43*HR,TX=T0-6*MIN,HL=230,HR_=62,HC=[E[NW0].ll[0]+3.75,47.95],HP=2*HL+2*Math.PI*HR_,HX=2*HL+Math.PI*HR_,HN=Math.round((TX-TH)/130000);
+var TH=D0+26.43*HR,TX=T0-5*MIN,HL=230,HR_=62,HC=[E[NW0].ll[0]+3.75,47.95],HP=2*HL+2*Math.PI*HR_,HX=2*HL+Math.PI*HR_,HN=Math.round((TX-TH)/130000);
 function hxy(x,y){return[HC[0]+x/(111.2*Math.cos(HC[1]*Math.PI/180)),HC[1]+y/111.2];}
 function hat_(s){s=((s%HP)+HP)%HP;var a,A=Math.PI*HR_;if(s<HL)return hxy(-HL/2+s,HR_);s-=HL;if(s<A){a=s/HR_;return hxy(HL/2+Math.sin(a)*HR_,Math.cos(a)*HR_);}s-=A;if(s<HL)return hxy(HL/2-s,-HR_);a=(s-HL)/HR_;return hxy(-HL/2-Math.sin(a)*HR_,-Math.cos(a)*HR_);}
 function hs(t){return(HN*HP+HX)*(t-TH)/(TX-TH);}
@@ -669,14 +669,14 @@ var WXI=-1;
 function panel(S){var L=E[S.i],nx=E[S.i+1],inNL=S.t>=T0,n=inNL?Math.min(30,(L.nl<0?0:L.nl+1)):0,wi;
  if(S.ph==='pre'){set('v1','The North Pole');set('d1','Packing the sleigh');set('k2','Takes off in');set('v2',cd(E[0].t-S.t));set('d2','The reindeer are warming up');}
  else{set('v1',L.n);set('d1',(S.i?'Visited at ':'Took off at ')+tl(L.t,L.nl>=0&&isAST(L.ll)));
-  if(S.ph==='hold'){set('v1','Off Newfoundland');set('d1','Circling east of St. John’s');set('k2','Weather delay: too clear!');set('v2','Holding pattern');set('d2','Cleared to land in '+cd(T0-S.t));}
-  else if(S.dl===2){set('v1','Off Newfoundland');set('d1','Out of the holding pattern');set('k2','Cleared to land!');set('v2','St. John’s');set('d2','Arriving in '+cd(T0-S.t));}
+  if(S.ph==='hold'){set('v1','Off Newfoundland');set('d1','Circling east of St. John’s');set('k2','Holding pattern');set('v2','Cleared for 11:30');set('d2','Starts his approach in '+cd(TX-S.t));}
+  else if(S.dl===2){set('v1','Off Newfoundland');set('d1','Cleared by Elf ATC');set('k2','On approach to');set('v2','St. John’s');set('d2','Arriving in '+cd(T0-S.t));}
   else if(S.dl===1&&S.ph==='fly'){set('k2','Weather delay: too clear!');set('v2','Rerouted offshore');set('d2','Entering a holding pattern');}
   else if(S.ph==='stop'&&S.i>0){set('k2','Delivering gifts in');set('v2',L.n);set('d2',nx?'Next stop: '+nx.n:'Last stop in N.L.!');}
   else if(nx&&S.ph==='fly'){set('k2','Heading to');set('v2',nx.n);set('d2','Arriving in '+cd(nx.t-S.t));}
   else if(nx){set('k2','Heading to');set('v2',nx.n);set('d2','Arriving in '+cd(nx.t-S.t));}
   else{set('k2','Merry Christmas!');set('v2','Off across Canada');set('d2','Every stop in N.L. is done. Sleep tight!');}}
- set('v3',Math.floor(gifts(S)+(inNL?PLN*617+n*2203:0)).toLocaleString('en-US'));set('d3',inNL?PLN.toLocaleString('en-US')+' N.L. places visited':(S.dl?'On hold until 12:00 AM':'And counting!'));$('dly').style.display=S.dl?'':'none';
+ set('v3',Math.floor(gifts(S)+(inNL?PLN*617+n*2203:0)).toLocaleString('en-US'));set('d3',inNL?PLN.toLocaleString('en-US')+' N.L. places visited':(S.dl?'On hold until 11:35 PM':'And counting!'));$('dly').style.display=S.dl?'':'none';if(S.dl){set('dl1',S.dl===2?'Elf ATC has released Santa!':'Elf ATC has cleared Santa for 11:30 PM!');set('dl2',S.dl===2?'He’s on his approach to Newfoundland. First gifts in St. John’s at 11:35 PM.':'The delay is clearing up! He starts his approach at 11:30 and lands in St. John’s at 11:35 PM.');}
  if(!inNL){set('k4','Lands in Newfoundland');set('v4',cd(T0-S.t));set('d4',(S.dl?'New time: ':'First stop: ')+'St. John’s, '+tl(T0));$('b4').style.display='none';}
  else{set('k4','N.L. stops');set('v4',n+' of 30');set('d4',n<30?'Last stop: Labrador City':'All done!');$('b4').style.display='';$('b4').firstChild.style.width=n/30*100+'%';}
  if(!inNL||S.ph==='done'){wi=Math.floor(Date.now()/8000)%NLD.length;for(var z=0;z<NLD.length&&!WX[wi];z++)wi=(wi+1)%NLD.length;}/* before he lands: every stop's weather in turn, 8 s each */
@@ -769,7 +769,7 @@ map.on('load',function(){
   NLD.forEach(function(_,m){var a=PL.filter(function(o){return o.s===m;}).sort(function(x,y){return x.d-y.d;});a.forEach(function(o,j){o.t=T0+m*STEP+(j+1)/(a.length+1)*STEP*.8;});});dirty='';ALL=PL;AZ=PL.slice();BYT=PL.slice().sort(function(a,b){return a.t-b.t;});BYT.forEach(function(o,j){o.j=j;});var ct={};ALL.forEach(function(o){ct[o.n]=(ct[o.n]||0)+1;});ALL.forEach(function(o){if(ct[o.n]>1&&NLD[o.s][0]!==o.n)o.x=' near '+NLD[o.s][0].replace('Happy Valley-','');});var sn={};BYT=BYT.filter(function(o){var k=o.n+(o.x||'');if(sn[k])return false;sn[k]=1;return true;});BYT.forEach(function(o,j){o.j=j;});ALL=PL.filter(function(o){return BYT.indexOf(o)>=0;});AZ=ALL.slice();var kp=[];PL=PL.filter(function(o){if(kp.some(function(k){return km(k.ll,o.ll)<5;}))return false;kp.push(o);return true;});}).catch(function(){});
  ready=true;});
 function J(u){return fetch(u,{cache:u.indexOf('/santa')>0?'no-store':'default'}).then(function(r){if(!r.ok)throw r;return r.json();});}
-(function wx(){J(DATA_URL).then(function(d){(d.stops||[]).forEach(function(s,i){if(s.wx)WX[i]=s.wx;});setTimeout(wx,5*MIN);}).catch(function(){setTimeout(wx,3000);});})();
+(function wx(){J(DATA_URL).then(function(d){if(d.v&&d.v>2&&!q.has('t')){location.reload();return;}(d.stops||[]).forEach(function(s,i){if(s.wx)WX[i]=s.wx;});setTimeout(wx,MIN);}).catch(function(){setTimeout(wx,3000);});})();
 var ALL=[],AZ=[],BYT=[],RH=40,POOL=[],lpos=null;
 ['Dasher','Dancer','Prancer','Vixen','Comet','Cupid','Donner','Blitzen','Rudolph'].forEach(function(n){var e=document.createElement('div');e.className='n';e.textContent=n;$('deer').appendChild(e);});
 for(i=0;i<14;i++){var rw=document.createElement('div');rw.className='row';rw.innerHTML='<span></span><i></i>';$('lr').appendChild(rw);POOL.push(rw);}
