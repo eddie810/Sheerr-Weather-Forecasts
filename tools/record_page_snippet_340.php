@@ -42,7 +42,7 @@ add_action('rest_api_init', function () {
   $r('/start', 'POST', function ($q) {
     $ext = $q->get_param('ext'); $size = (int) $q->get_param('size');
     if (!in_array($ext, array('mp4', 'webm', 'mov'), true)) return sw_rec_err('Unknown video type');
-    if ($size < 1 || $size > SW_REC_MAX) return sw_rec_err('That clip is too big (1.5 GB is the limit).', 413);
+    if ($size < 0 || $size > SW_REC_MAX) return sw_rec_err('That clip is too big (1.5 GB is the limit).', 413);
     $m = array('id' => bin2hex(random_bytes(12)), 'ext' => $ext, 'size' => $size, 'mime' => sanitize_text_field((string) $q->get_param('mime')), 'script' => sanitize_text_field((string) $q->get_param('script')),
       'info' => json_decode(wp_json_encode($q->get_param('info')), true), 'created' => time(), 'done' => false);
     if (strlen((string) wp_json_encode($m)) > 60000) return sw_rec_err('Too much information');
@@ -53,7 +53,7 @@ add_action('rest_api_init', function () {
     $m = sw_rec_meta($q->get_param('id')); if (!$m || $m['done']) return sw_rec_err('Recording not found', 404);
     $b = $q->get_body(); $o = (int) $q->get_param('offset'); $f = sw_rec_path($m); clearstatcache(); $have = (int) filesize($f);
     if ($o < 0 || $o > $have) return new WP_REST_Response(array('have' => $have), 409);
-    if ($b === '' || strlen($b) !== (int) $q->get_param('len') || $o + strlen($b) > $m['size']) return sw_rec_err('Bad piece');
+    if ($b === '' || strlen($b) !== (int) $q->get_param('len') || $o + strlen($b) > ($m['size'] ?: SW_REC_MAX)) return sw_rec_err('Bad piece');
     $h = fopen($f, 'c+b'); if (!$h) return sw_rec_err('Could not save', 500);
     flock($h, LOCK_EX); fseek($h, $o); $w = fwrite($h, $b); fflush($h); flock($h, LOCK_UN); fclose($h); clearstatcache();
     if ($w !== strlen($b)) return sw_rec_err('Could not save (is the website disk full?)', 507);
@@ -61,8 +61,16 @@ add_action('rest_api_init', function () {
   });
   $r('/finish', 'POST', function ($q) {
     $m = sw_rec_meta($q->get_param('id')); if (!$m) return sw_rec_err('Recording not found', 404);
-    clearstatcache(); $n = (int) filesize(sw_rec_path($m)); if ($n !== $m['size']) return new WP_REST_Response(array('have' => $n), 409);
+    clearstatcache(); $n = (int) filesize(sw_rec_path($m));
+    if ($m['size'] === 0) $m['size'] = (int) $q->get_param('size');   // sent while recording: size is known only now
+    $i = $q->get_param('info'); if (is_array($i) && strlen((string) wp_json_encode($i)) < 60000) $m['info'] = $i;
+    if ($n !== $m['size']) return new WP_REST_Response(array('have' => $n), 409);
     $m['done'] = true; $m['finished'] = time(); sw_rec_save($m); return array('ok' => true, 'size' => $n);
+  });
+  $r('/info', 'POST', function ($q) {   // keep the line marks safe while recording
+    $m = sw_rec_meta($q->get_param('id')); $i = $q->get_param('info');
+    if (!$m || $m['done'] || !is_array($i) || strlen((string) wp_json_encode($i)) > 60000) return sw_rec_err('Recording not found', 404);
+    $m['info'] = $i; sw_rec_save($m); return array('ok' => true);
   });
   $r('/list', 'GET', function () {
     $o = array(); foreach ((array) glob(sw_rec_dir() . '/*.json') as $f) { $m = json_decode((string) file_get_contents($f), true); if ($m) { $m['have'] = (int) @filesize(sw_rec_path($m)); $o[] = $m; } }
@@ -119,16 +127,16 @@ h1{font-size:26px;margin:0 0 6px}.m{color:#a9bccb;margin:0 0 14px}select{width:1
 #msg{min-height:26px;font-weight:600}.err{color:#ff9c8f}.ok{color:#6fe39a}
 @media(orientation:landscape){#txt{font-size:26px}}
 </style></head><body>
-<div id="setup"><h1>Record your part</h1><p class="m">Your script shows at the top, right by the camera. Hold the phone upright.</p>
+<div id="setup"><h1>Record your part</h1><p class="m">Your script shows at the top, right by the camera. Hold the phone upright. Your clip sends by itself while you record.</p>
 <select id="sel" aria-label="Script" hidden></select><div class="seg" role="group" aria-label="How the script moves"><button id="mT" class="on">Script moves by itself</button><button id="mP">I tap for each line</button></div>
-<button class="b red" id="go">Open the camera</button><div id="lines"></div><p class="m">Tap any line to change the words.</p>
+<button class="b red" id="go">Open the camera</button><button class="b" id="resc" hidden></button><div id="lines"></div><p class="m">Tap any line to change the words.</p>
 <button class="b alt" id="pick">Send a video already on my phone</button><input type="file" id="file" accept="video/*" hidden><div id="m0" class="err" role="alert"></div></div>
 <div id="cam" hidden><video id="v" autoplay muted playsinline></video><div id="top"><div id="lab"></div><div id="bar"><i></i></div><div id="txt"></div><div id="nx"></div></div><div id="cd" hidden></div><div id="clk"></div>
 <div id="bot"><button class="b alt" id="back">Back</button><button class="b red" id="rec">Record</button><button class="b alt" id="redo" hidden>Redo this line</button><button class="b" id="next" hidden>Next line</button><button class="b red" id="stop" hidden>Stop</button></div></div>
-<div id="review" hidden><h1 id="rh">How does it look?</h1><video id="pv" controls playsinline></video><p class="m" id="rm"></p><button class="b" id="send">Send it to Claude</button><div id="pg" hidden><i></i></div><div id="msg" role="status"></div><button class="b alt" id="keep">Save a copy on this phone</button><button class="b alt" id="again">Record again</button></div>
+<div id="review" hidden><h1 id="rh">How does it look?</h1><video id="pv" controls playsinline></video><p class="m" id="rm"></p><button class="b" id="send" hidden>Send it to Claude</button><div id="pg" hidden><i></i></div><div id="msg" role="status"></div><button class="b alt" id="keep">Save a copy on this phone</button><button class="b alt" id="again">Record again</button></div>
 <script>
 (function(){
-var C=/*CFG*/null,$=function(i){return document.getElementById(i)},S=C.scripts,cur=0,timed=true,stream=null,mr=null,parts=[],marks=[],line=0,t0=0,l0=0,raf=0,blob=null,url=null,name='',sent=false,busy=false,wake=null,info={},cdT=0;
+var job=null,C=/*CFG*/null,$=function(i){return document.getElementById(i)},S=C.scripts,cur=0,timed=true,stream=null,mr=null,parts=[],marks=[],line=0,t0=0,l0=0,raf=0,blob=null,url=null,name='',sent=false,busy=false,wake=null,info={},cdT=0;
 var show=function(a){['setup','cam','review'].forEach(function(x){$(x).hidden=x!==a})};
 function L(){return S[cur]?S[cur].lines:[]}
 function draw(){var b=$('lines');b.textContent='';L().forEach(function(l){var d=document.createElement('div');d.className='ln';var s=document.createElement('small');s.textContent=l.label+' · '+l.sec+' s';var t=document.createElement('div');t.contentEditable='true';t.spellcheck=true;t.setAttribute('role','textbox');t.setAttribute('aria-label',l.label);t.textContent=l.text;t.oninput=function(){l.text=t.textContent};d.append(s,t);b.append(d)})}
@@ -141,12 +149,14 @@ async function open(){
  $('m0').textContent='';
  if(!navigator.mediaDevices||!window.MediaRecorder){$('m0').textContent='This browser can’t record here. Film with your camera app, then use “Send a video already on my phone”.';return}
  $('go').disabled=true;
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:60}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
  catch(e){$('m0').textContent=e.name==='NotAllowedError'?'The camera or microphone is blocked. Allow both for sheerrweather.ca in your browser settings, then try again.':'The camera didn’t open ('+e.name+'). Close other apps using it and try again.';$('go').disabled=false;return}
- $('go').disabled=false;$('v').srcObject=stream;put(0);ui(false);show('cam')}
+ var tk=stream.getVideoTracks()[0],g=tk.getSettings(),big=function(z){return Math.max(z.width||0,z.height||0)};
+ if((g.frameRate||0)<50){var b0=big(g);try{await tk.applyConstraints({width:{ideal:1920},height:{ideal:1080},frameRate:{min:50,ideal:60}});if(big(tk.getSettings())<b0)await tk.applyConstraints({width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}})}catch(e){}g=tk.getSettings()}
+ $('go').disabled=false;$('v').srcObject=stream;put(0);ui(false);$('clk').textContent=Math.min(g.width||0,g.height||0)+'p · '+Math.round(g.frameRate||0)+' frames a second';show('cam')}
 function ui(r){$('back').hidden=r;$('rec').hidden=r;$('stop').hidden=!r;$('redo').hidden=!r||!L().length;$('next').hidden=!r||timed||!L().length;$('clk').className=r?'r':'';if(!r)$('clk').textContent=''}
 var now=function(){return (performance.now()-t0)/1000};
-function mark(k){marks.push({line:line,t:+now().toFixed(2),what:k})}
+function mark(k){marks.push({line:line,t:+now().toFixed(2),what:k});if(job&&job.id)post('info',{id:job.id,info:full()}).catch(function(){})}
 function tick(){var s=now(),a=L(),l=a[line];$('clk').textContent=Math.floor(s/60)+':'+('0'+Math.floor(s%60)).slice(-2);
  if(l){var u=(performance.now()-l0)/1000;$('bar').firstChild.style.width=(timed?Math.min(100,u/l.sec*100):line/a.length*100)+'%';if(timed&&u>=l.sec){if(line<a.length-1)go(line+1);else if(u>l.sec+1.5){stop();return}}}
  raf=requestAnimationFrame(tick)}
@@ -157,40 +167,71 @@ function start(){
  cdT=setInterval(function(){n--;if(n){$('cd').textContent=n;return}clearInterval(cdT);$('cd').hidden=true;$('rec').disabled=false;begin()},1000)}
 function begin(){
  var ts=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'],mt=ts.find(function(t){return MediaRecorder.isTypeSupported(t)})||'';
- parts=[];marks=[];
- try{mr=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:12e6,audioBitsPerSecond:192e3},mt?{mimeType:mt}:{}))}catch(e){mr=new MediaRecorder(stream)}
- mr.ondataavailable=function(e){if(e.data&&e.data.size)parts.push(e.data)};mr.onstop=done;mr.onerror=function(){stop()};
+ marks=[];
+ try{mr=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:(stream.getVideoTracks()[0].getSettings().frameRate||30)>45?20e6:14e6,audioBitsPerSecond:192e3},mt?{mimeType:mt}:{}))}catch(e){mr=new MediaRecorder(stream)}
+ var ty0=(mr.mimeType||mt||'video/mp4').split(';')[0],j=job=mkJob(/webm/.test(ty0)?'webm':'mp4',ty0);mr.ondataavailable=function(e){if(e.data&&e.data.size)add(j,e.data)};mr.onstop=done;mr.onerror=function(){stop()};
  var st=stream.getVideoTracks()[0].getSettings();info={camera:[st.width,st.height,st.frameRate],mode:timed?'timed':'tap'};
- t0=performance.now();mr.start(1000);ui(true);if(L().length)go(0);tick()}
-function stop(){cancelAnimationFrame(raf);if(mr&&mr.state!=='inactive')mr.stop();if(wake){wake.release().catch(function(){});wake=null}}
-function done(){var ty=(mr.mimeType||parts[0]&&parts[0].type||'video/mp4').split(';')[0];info.seconds=+now().toFixed(1);stopCam();if(!parts.length){show('setup');$('m0').textContent='Nothing was recorded. Please try again.';return}review(new Blob(parts,{type:ty}),/webm/.test(ty)?'webm':'mp4')}
-function review(b,ext){blob=b;sent=false;name='record-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.'+ext;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('pv').src=url;$('rh').textContent='How does it look?';$('rm').textContent=(b.size/1048576).toFixed(0)+' MB'+(info.seconds?' · '+Math.round(info.seconds)+' seconds':'');$('msg').textContent='';$('msg').className='';$('pg').hidden=true;$('send').hidden=false;$('send').disabled=false;$('send').textContent='Send it to Claude';show('review')}
+ t0=performance.now();mr.start(1000);pump(j);ui(true);if(L().length)go(0);tick()}
+function stop(){cancelAnimationFrame(raf);if(mr&&mr.state!=='inactive')mr.stop();}
+function done(){info.seconds=+now().toFixed(1);stopCam();if(!job||!job.parts.length){show('setup');$('m0').textContent='Nothing was recorded. Please try again.';return}job.info=full();job.fin=true;keepMeta(job);review(new Blob(job.parts,{type:job.mime}),job.ext);$('send').hidden=true;ui2(job)}
+function review(b,ext){blob=b;name='record-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.'+ext;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('pv').src=url;$('rh').textContent='How does it look?';$('rm').textContent=(b.size/1048576).toFixed(0)+' MB'+(info.seconds?' · '+Math.round(info.seconds)+' seconds':'');$('msg').textContent='';$('msg').className='';$('pg').hidden=true;$('send').disabled=false;$('send').textContent='Send it to Claude';show('review')}
 $('go').onclick=open;$('rec').onclick=start;$('stop').onclick=stop;$('back').onclick=function(){stopCam();show('setup')};
 $('redo').onclick=function(){mark('redo');go(line)};$('next').onclick=function(){if(line<L().length-1)go(line+1);else stop()};
-$('again').onclick=function(){if(busy)return;if(!sent&&!confirm('Throw away this clip and record again?'))return;$('pv').pause();$('pv').removeAttribute('src');blob=null;parts=[];show('setup');if(S.length||1)open()};
+$('again').onclick=function(){$('pv').pause();$('pv').removeAttribute('src');blob=null;job=null;show('setup');open()};
 $('keep').onclick=async function(){var f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}var a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove()};
-$('pick').onclick=function(){$('file').click()};$('file').onchange=function(){var f=this.files[0];this.value='';if(!f)return;info={mode:'file',name:f.name};marks=[];var e=(f.name.split('.').pop()||'').toLowerCase();review(f,e==='mov'||f.type==='video/quicktime'?'mov':e==='webm'?'webm':'mp4')};
+$('pick').onclick=function(){$('file').click()};$('file').onchange=function(){var f=this.files[0];this.value='';if(!f)return;info={mode:'file',name:f.name};marks=[];job=null;var e=(f.name.split('.').pop()||'').toLowerCase();review(f,e==='mov'||f.type==='video/quicktime'?'mov':e==='webm'?'webm':'mp4');$('send').hidden=false};
 var zz=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
-async function call(p,body,raw){
+// ---- sending: starts while recording, never gives up on a bad connection, survives a closed page
+var post=async function(p,body,raw){var ac=new AbortController(),to=setTimeout(function(){ac.abort()},raw?60000:20000);
+ try{return await fetch(C.api+p,{method:'POST',credentials:'same-origin',cache:'no-store',signal:ac.signal,headers:{'X-WP-Nonce':C.nonce,'Content-Type':raw?'application/octet-stream':'application/json'},body:raw?body:JSON.stringify(body||{})})}finally{clearTimeout(to)}};
+async function call(p,body,raw,j){
  for(var k=0;;k++){var r=null;
-  try{r=await fetch(C.api+p,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'X-WP-Nonce':C.nonce,'Content-Type':raw?'application/octet-stream':'application/json'},body:raw?body:JSON.stringify(body||{})})}catch(e){}
-  if(r&&(r.ok||r.status===409))return {s:r.status,d:await r.json()};
-  if(r&&(r.status===401||r.status===403))throw new Error('You’ve been logged out. Save a copy on this phone, reload this page and log in, then use “Send a video already on my phone”.');
-  if(r&&r.status!==429&&r.status<500){var j={};try{j=await r.json()}catch(e){}throw new Error(j.message||'The website refused the clip ('+r.status+').')}
-  if(k>=5)throw new Error('The connection dropped. Your clip is still here: tap Send to try again.');
-  $('msg').textContent='Connection hiccup, trying again…';await zz(r&&r.status===429?20000:2000*(k+1))}}
-var up=null;
-$('send').onclick=async function(){
- if(busy)return;busy=true;$('send').disabled=true;$('again').disabled=true;$('pg').hidden=false;$('msg').className='';$('msg').textContent='Sending…';
- try{var N=4194304;
-  if(!up||up.b!==blob){var r=await call('start',{ext:name.split('.').pop(),size:blob.size,mime:blob.type,script:S[cur]?S[cur].id:'',info:Object.assign({marks:marks,lines:L(),ua:navigator.userAgent.slice(0,200)},info)});up={b:blob,id:r.d.id,o:0}}
-  while(up.o<blob.size){var e=Math.min(blob.size,up.o+N),q=await call('chunk?id='+up.id+'&offset='+up.o+'&len='+(e-up.o),blob.slice(up.o,e),true);up.o=q.s===409?q.d.have:e;var p=Math.round(up.o/blob.size*100);$('pg').firstChild.style.width=p+'%';$('msg').textContent='Sending… '+p+'%. Keep this page open.'}
-  var f=await call('finish',{id:up.id});if(f.s===409){up.o=Math.min(up.o,f.d.have);throw new Error('Part of the clip went missing. Tap Send to finish.')}
-  sent=true;up=null;$('rh').textContent='Sent';$('msg').className='ok';$('msg').textContent='Got it! Now tell Claude “I sent my clip” in the chat.';$('send').hidden=true}
- catch(x){$('msg').className='err';$('msg').textContent=x.message;$('send').disabled=false;$('send').textContent='Try sending again'}
- busy=false;$('again').disabled=false};
-window.addEventListener('beforeunload',function(e){if(blob&&!sent||mr&&mr.state==='recording'){e.preventDefault();e.returnValue=''}});
+  try{r=await post(p,body,raw)}catch(e){}
+  if(r&&(r.ok||r.status===409)){j.slow=false;return {s:r.status,d:await r.json()}}
+  if(r&&(r.status===401||r.status===403))throw new Error('You’ve been logged out. Your clip is safe on this phone: open this page again, log in, and tap “Finish sending your last clip”.');
+  if(r&&r.status!==429&&r.status<500){var q={};try{q=await r.json()}catch(e){}throw new Error(q.message||'The website refused the clip ('+r.status+').')}
+  j.slow=true;ui2(j);var w=r&&r.status===429?20000:Math.min(8000,1500*(k+1));await Promise.race([zz(w),new Promise(function(z){wakeUp=z})])}}
+var wakeUp=function(){};['online','focus'].forEach(function(n){window.addEventListener(n,function(){wakeUp()})});
+function full(){return Object.assign({marks:marks.slice(),lines:L(),script:S[cur]?S[cur].id:'',ua:navigator.userAgent.slice(0,200)},info)}
+function mkJob(ext,mime){return {key:'c'+Date.now(),ext:ext,mime:mime,parts:[],total:0,o:0,id:null,fin:false,ok:false,info:full(),n:0}}
+function add(j,b){j.parts.push(b);j.total+=b.size;keepPart(j,j.n++,b)}
+async function pump(j){
+ if(j.run)return;j.run=true;j.err='';hold();
+ try{
+  if(!j.id){var r=await call('start',{ext:j.ext,size:0,mime:j.mime,script:j.info.script||'',info:j.info},false,j);j.id=r.d.id;keepMeta(j)}
+  for(;;){
+   var av=j.total-j.o;
+   if(av>=2097152||j.fin&&av>0){var e=Math.min(j.total,j.o+4194304),q=await call('chunk?id='+j.id+'&offset='+j.o+'&len='+(e-j.o),new Blob(j.parts).slice(j.o,e),true,j);j.o=q.s===409?q.d.have:e;ui2(j)}
+   else if(j.fin){var f=await call('finish',{id:j.id,size:j.total,info:j.info},false,j);if(f.s===409){if(f.d.have>j.total)throw new Error('The clip didn’t arrive properly. Save a copy on this phone and send that.');j.o=f.d.have;continue}break}
+   else await zz(400)}
+  j.ok=true;forget(j.key)}
+ catch(x){j.err=x.message}
+ j.run=false;ui2(j);if(j.ok||j.err)drop()}
+function ui2(j){
+ if(j!==job||$('review').hidden)return;
+ var p=j.total?Math.min(100,Math.floor(j.o/j.total*100)):0;$('pg').hidden=false;$('pg').firstChild.style.width=p+'%';$('msg').className=j.ok?'ok':j.err?'err':'';
+ $('send').hidden=!j.err;$('send').disabled=false;if(j.err)$('send').textContent='Try sending again';
+ if(j.ok){$('rh').textContent='Sent';$('msg').textContent='Got it! Now tell Claude “I sent my clip” in the chat.'}
+ else $('msg').textContent=j.err||(j.slow?'Weak connection, still trying… '+p+'%. Your clip is safe on this phone.':'Sending by itself… '+p+'%. Please stay on this page.')}
+async function hold(){try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',function(){wake=null})}}catch(e){}}
+function drop(){if(wake&&!(mr&&mr.state==='recording')){wake.release().catch(function(){});wake=null}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&job&&job.run){wakeUp();hold()}});
+$('send').onclick=function(){if(!job){var j=job=mkJob(name.split('.').pop(),blob.type||'video/mp4');j.parts=[blob];j.total=blob.size;j.fin=true}job.info=job.info||full();pump(job);ui2(job)};
+window.addEventListener('beforeunload',function(e){if(job&&!job.ok){e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&mr&&mr.state==='recording')stop()});
+// safety copy on the phone (IndexedDB)
+var dbp=new Promise(function(ok){try{var q=indexedDB.open('sw-rec',1);q.onupgradeneeded=function(){q.result.createObjectStore('p');q.result.createObjectStore('m')};q.onsuccess=function(){ok(q.result)};q.onerror=function(){ok(null)}}catch(e){ok(null)}});
+async function tx(st,md,fn){var d=await dbp;if(!d)return null;return new Promise(function(ok){try{var t=d.transaction(st,md),q=fn(t.objectStore(st));t.oncomplete=function(){ok(q&&q.result)};t.onerror=t.onabort=function(){ok(null)}}catch(e){ok(null)}})}
+var pad=function(n){return ('00000'+n).slice(-6)};
+async function keepPart(j,n,b){var a=await b.arrayBuffer();if(!j.ok)await tx('p','readwrite',function(s){return s.put(a,j.key+'/'+pad(n))});if(n%5===0)keepMeta(j);if(j.ok)forget(j.key)}
+function keepMeta(j){if(!j.ok)tx('m','readwrite',function(s){return s.put({key:j.key,ext:j.ext,mime:j.mime,id:j.id,info:marks.length&&j===job?full():j.info,at:Date.now()},j.key)})}
+function forget(k){tx('p','readwrite',function(s){return s.delete(IDBKeyRange.bound(k+'/',k+'/~'))});tx('m','readwrite',function(s){return s.delete(k)})}
+(async function(){var ms=await tx('m','readonly',function(s){return s.getAll()});if(!ms||!ms.length)return;
+ ms.sort(function(a,b){return a.at-b.at});ms.forEach(function(m){if(Date.now()-m.at>5*864e5)forget(m.key)});var m=ms.pop();if(Date.now()-m.at>5*864e5)return;
+ var ps=await tx('p','readonly',function(s){return s.getAll(IDBKeyRange.bound(m.key+'/',m.key+'/~'))});if(!ps||!ps.length)return;
+ var b=new Blob(ps,{type:m.mime});$('resc').textContent='Finish sending your last clip ('+(b.size/1048576).toFixed(0)+' MB)';$('resc').hidden=false;
+ $('resc').onclick=async function(){info=m.info||{};var j=job={key:m.key,ext:m.ext,mime:m.mime,parts:[b],total:b.size,o:0,id:m.id,fin:true,ok:false,info:m.info||{},n:0};review(b,m.ext);
+  $('resc').hidden=true;if(j.id){try{var r=await call('chunk?id='+j.id+'&offset=99999999999&len=0',new Blob([]),true,j);if(r.s===409&&r.d.have<=j.total)j.o=r.d.have;else j.id=null}catch(e){j.id=null}}pump(j);ui2(j)}})();
 })();
 </script></body></html>
 HTML
