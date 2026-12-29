@@ -4,7 +4,7 @@ Messages from the page (Eddie's own comments, sent with its buttons):
 
 | Message | Do |
 |---|---|
-| `JOB <id>: ...` | Pick the agent, set `agent`, a short `why`, state `queued`, then `send_message` the job to its session |
+| `JOB <id>: ...` | Pick the agent, set `agent`, a short `why`, state `queued`, then start the agent: `channel` with `send_message`; the others with the Agent tool in the background (prompt: which agent, the job id and request, "read docs/agents/README.md and docs/agents/<key>.md first"). One job per agent at a time |
 | `JOB <id> for <agent>: ...` | The same, with the agent Eddie picked |
 | `ANSWER job <id>: ...` | Pass on the answer; state back to `queued` |
 | `MOVE job <id> to <agent>` | Tell the old agent to stop, hand it to the new one |

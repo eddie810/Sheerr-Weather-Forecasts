@@ -2,15 +2,18 @@
 
 Page: artifact `30be8e65-2ee7-4ff8-a4b4-17a09eadf14f` (private to Eddie). Source `tools/control_room/index.html`; check it with
 `node tools/control_room/test.js <folder>` before publishing. Eddie types a job on the page; the dispatcher (the main
-session) gives it to an agent (its own Claude session); the agent reports back and the tree updates live.
+session) gives it to an agent; the agent reports back and the tree updates live.
 
 | Key | Agent | Session |
 |---|---|---|
 | `dispatcher` | Dispatcher | main session `session_019v65BrovnqBA8RbtsyLxHq` |
-| `forecast` | Forecast & Blog | see `sessions.json` |
-| `alerts` | Alerts & Social | see `sessions.json` |
+| `forecast` | Forecast & Blog | helper started by the dispatcher for each job (Agent tool) |
+| `alerts` | Alerts & Social | helper started by the dispatcher for each job (Agent tool) |
 | `channel` | 24-Hour Channel & Website | "Sheerr background jobs" `session_01FAHBEdTarW44t94bgsxEb9` |
-| `ads` | Ads & Sponsors | see `sessions.json` |
+| `ads` | Ads & Sponsors | helper started by the dispatcher for each job (Agent tool) |
+
+Separate cloud sessions for the three helpers were refused on Dec 29, 2026 (the main session was marked as Plan mode and Eddie
+had no mode menu), so they run inside the main session: a fresh helper per job, told to read this file and its own page.
 
 ## Rules for every agent
 
