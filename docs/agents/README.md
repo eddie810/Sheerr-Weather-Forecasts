@@ -7,13 +7,12 @@ session) gives it to an agent; the agent reports back and the tree updates live.
 | Key | Agent | Session |
 |---|---|---|
 | `dispatcher` | Dispatcher | main session `session_019v65BrovnqBA8RbtsyLxHq` |
-| `forecast` | Forecast & Blog | helper started by the dispatcher for each job (Agent tool) |
-| `alerts` | Alerts & Social | helper started by the dispatcher for each job (Agent tool) |
+| `forecast` | Forecast & Blog | "Sheerr agent: Forecast & Blog" `session_01FAHBEeCPKmXmrZXMzMoDd8` |
+| `alerts` | Alerts & Social | "Sheerr agent: Alerts & Social" `session_01FAHBEeirQ97VEtcScTusEX` |
 | `channel` | 24-Hour Channel & Website | "Sheerr background jobs" `session_01FAHBEdTarW44t94bgsxEb9` |
-| `ads` | Ads & Sponsors | helper started by the dispatcher for each job (Agent tool) |
+| `ads` | Ads & Sponsors | "Sheerr agent: Ads & Sponsors" `session_01FAHBEfQT97ncCrsvf8CfMZ` |
 
-Separate cloud sessions for the three helpers were refused on Dec 29, 2026 (the main session was marked as Plan mode and Eddie
-had no mode menu), so they run inside the main session: a fresh helper per job, told to read this file and its own page.
+Each agent is its own cloud chat in Auto mode (Eddie, Dec 29, 2026: the point is to keep them separate).
 
 ## Rules for every agent
 
