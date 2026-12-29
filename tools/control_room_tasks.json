@@ -1,12 +1,16 @@
-[{"name":"Control Room data (hourly) · background jobs session","cron":"23 * * * *","last":"ok"},
- {"name":"TV 24-hour charts + regional gusts (every 3 h) · background jobs session","cron":"37 */3 * * *","last":"ok"},
- {"name":"How Much Snow numbers (every 3 h) · background jobs session","cron":"52 1-22/3 * * *","last":"ok"},
- {"name":"TV rain/snow/ice loop (2x a day) · TV rain/snow session","cron":"7 5,17 * * *","last":"ok"},
- {"name":"Audience dashboard refresh (6:47 AM)","cron":"47 6 * * *","tz":"America/St_Johns","last":"ok"},
- {"name":"Daily ad sheet check (8:12 AM) · main chat","cron":"12 8 * * *","tz":"America/St_Johns","last":"ok"},
- {"name":"Peak 2 Plains ad move check (10:41 AM) · main chat","cron":"41 10 * * *","tz":"America/St_Johns","last":"failed"},
- {"name":"Medicuro back on app slot 2 (Dec 14) · main chat","next":"2026-12-14T03:30:00Z","last":"waiting"},
- {"name":"HPSL hourly back on (Dec 22) · main chat","next":"2026-12-22T03:31:00Z","last":"waiting"},
- {"name":"NLC End Impaired back to slot 1 (Dec 29) · main chat","next":"2026-12-29T03:31:00Z","last":"waiting"},
- {"name":"HPSL website to 50% (Jan 4) · main chat","next":"2027-01-04T03:31:00Z","last":"waiting"},
- {"name":"HPSL website back to 100% (Apr 18) · main chat","next":"2027-04-18T02:35:00Z","last":"waiting"}]
+[
+ {"name": "Control Room data (hourly)", "cron": "23 * * * *", "agent": "channel", "id": "trig_01KWahfGptkPhvfMjCFy1qe5", "last": "ok"},
+ {"name": "TV 24-hour charts + regional gusts (every 3 h)", "cron": "37 */3 * * *", "agent": "channel", "id": "trig_012BXtT2jBpyhccfH1VCjmJA", "last": "ok"},
+ {"name": "How Much Snow numbers (every 3 h)", "cron": "52 1-22/3 * * *", "agent": "channel", "id": "trig_012DBHVnNYa2qfDWm9g2VbEh", "last": "ok"},
+ {"name": "Storm Centre camera watch (hourly in Storm Mode)", "cron": "14 * * * *", "agent": "channel", "id": "trig_012SB4rdzmyEK2nCr9Bo6Lra", "last": "ok"},
+ {"name": "Forecast accuracy check (daily)", "cron": "11 6 * * *", "agent": "channel", "id": "trig_01VF6WdipzBjHK5BjYkrYbfN", "last": "ok"},
+ {"name": "TV rain/snow/ice loop (2x a day)", "cron": "7 5,17 * * *", "agent": "channel", "id": "trig_012cfavwrCeyB7MmadKb2NcX", "last": "ok"},
+ {"name": "Audience dashboard refresh", "cron": "47 6 * * *", "tz": "America/St_Johns", "agent": "channel", "id": "trig_01KRDAmefTyiQtmKtmN1evwZ", "last": "ok"},
+ {"name": "Viewer content check (hourly)", "cron": "28 * * * *", "agent": "alerts", "id": "trig_01W8CC5vSLBe6DU2ZSVGRSDS", "last": "ok"},
+ {"name": "Technical briefing + blog draft (GitHub)", "cron": "20 5 * * *", "tz": "America/St_Johns", "agent": "forecast", "id": "trig_01LWbzUX6qrjLe9EvwsDSUp1", "last": "ok"},
+ {"name": "Daily ad sheet check", "cron": "12 8 * * *", "tz": "America/St_Johns", "agent": "ads", "id": "trig_01McWjdkxXfWSkrki84V4uPr", "last": "ok"},
+ {"name": "Medicuro slot 2 + HPSL radar back on", "next": "2026-12-30T03:30:00Z", "last": "waiting", "agent": "ads", "id": "trig_013AnwWpyAR25zc4E4kwoh46"},
+ {"name": "HPSL website to 50%", "next": "2027-01-04T03:31:00Z", "last": "waiting", "agent": "ads", "id": "trig_011iCZu6LvAXW3W9NMzj3m4V"},
+ {"name": "NLC End Impaired back to slot 1", "next": "2027-01-12T03:31:00Z", "last": "waiting", "agent": "ads", "id": "trig_01Fqbcr3JWiMTuk52ohWNKWS"},
+ {"name": "HPSL website back to 100%", "next": "2027-04-04T02:35:00Z", "last": "waiting", "agent": "ads", "id": "trig_01DKNzmm4wn3LvZZZNnX3oPS"}
+]

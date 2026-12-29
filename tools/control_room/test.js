@@ -1,0 +1,40 @@
+// Checks the Control Room page with a stand-in database. Usage: node tools/control_room/test.js [folder for screenshots]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');const out=process.argv[2]||'.';
+const mock=()=>{const now=Math.floor(Date.now()/1000);
+ const S={agents:{dispatcher:{state:'ready',t:now},forecast:{state:'working',t:now},alerts:{state:'idle',t:now},channel:{state:'idle',t:now},ads:{state:'idle',t:now}},
+ jobs:{a1:{title:'Evening Forecast draft',request:'Write tonight’s Evening Forecast from my video, with highs maps',agent:'forecast',why:'This is a blog post',state:'working',now:'Building the highs maps',start:now-260,t:now-30,where:'Website',steps:[{name:'Write-up',state:'done'},{name:'Highs maps',state:'working',where:'Website'},{name:'Title image',state:'next'}]},
+  b1:{title:'Wreckhouse graphic',request:'Make the Wreckhouse gauge graphic',agent:'alerts',why:'This is a warning graphic',state:'needs',t:now-60,card:'c1',where:'Facebook'},
+  b2:{title:'Long job name that keeps going so we can see how a title wraps on a small phone screen',agent:'channel',state:'working',start:now-4000,t:now-3000,where:'24-hour TV'},
+  d1:{title:'Which map?',agent:'',state:'question',question:'Newfoundland, Labrador, or both?',t:now-10},
+  e1:{title:'Cover image',agent:'forecast',state:'done',end:now-9000,t:now-9000,result:'Made and placed in the draft.'}},
+ triggers:{t1:{agent:'alerts',title:'Post when gusts pass 100',state:'waiting',cond:'Gust over 100 km/h',now:'now 90 at 7:31 AM',words:'post the facebook link when winds go over 100',action:'Posts the Wreckhouse graphic to Facebook',where:'Facebook',expires:now+30000,t:now}},
+ feed:{c1:{title:'Wreckhouse graphic',status:'pending',t:now-60,text:'Gust number is live.',fb:{caption:'💨 Wreckhouse update <b>x</b>',comment:'All alerts: https://sheerrweather.ca/alerts/'}}},
+ snap:{current:{data:{built:now,tasks:{ok:true,list:[{name:'TV 24-hour charts',agent:'channel',next:new Date(Date.now()+36e5).toISOString(),last:'ok'},{name:'Daily ad sheet check',agent:'ads',next:new Date(Date.now()+72e5).toISOString(),last:'ok'}]}}}}};
+ const subs=[];const ds=(c,id)=>({id,exists:!!S[c][id],data:()=>S[c][id],metadata:{}});const fire=()=>subs.forEach(f=>f());window.S=S;window.fire=fire;window.sentMsgs=[];
+ const col=c=>{const q={orderBy:()=>q,limit:()=>q,onSnapshot(f){const g=()=>f({docs:Object.keys(S[c]||{}).sort((a,b)=>(S[c][b].t||0)-(S[c][a].t||0)).map(i=>ds(c,i))});subs.push(g);setTimeout(g,20);}};return q;};
+ const db={collection:col,doc:p=>{const [c,i]=p.split('/');return{onSnapshot(f){const g=()=>f(ds(c,i));subs.push(g);setTimeout(g,20);},async set(d){S[c][i]=d;fire();},async update(d){S[c][i]={...S[c][i],...d};fire();},async delete(){delete S[c][i];fire();}};}};
+ const comments={anchorFor:async()=>({}),canSendToClaude:async()=>window.NOSEND?'no_session':'available',sendToClaude:async m=>{if(window.FAIL)throw{code:'claude_unavailable'};window.sentMsgs.push(m.text);}};
+ window.claude={use:async n=>({db,comments}[n]||null)};};
+(async()=>{const b=await chromium.launch();let bad=0;const ok=(n,c)=>{console.log(c?'ok  ':'FAIL',n);if(!c)bad++;};
+ for(const [n,vp,dark] of [['desktop',{width:1360,height:1000}],['phone',{width:390,height:844}],['dark',{width:1360,height:1000},1]]){
+  const p=await b.newPage({viewport:vp,colorScheme:dark?'dark':'light'});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(mock);
+  await p.goto('file://'+path.resolve(__dirname,'index.html'));await p.waitForTimeout(500);await p.screenshot({path:`${out}/cr_${n}.png`,fullPage:true});
+  ok(n+' no script errors '+errs.join(),!errs.length);ok(n+' nothing wider than the screen',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  if(n!=='desktop'){await p.close();continue;}
+  const t=()=>p.locator('#tree').innerText();
+  ok('stuck job shows no word',/No word since/.test(await t()));ok('needs count',/2 things need you/.test(await p.locator('#needs').innerText()));
+  ok('caption shown as text, not markup',(await t()).includes('<b>x</b>'));
+  await p.fill('#q','make a snow map for Labrador');await p.click('#send');await p.waitForTimeout(150);
+  ok('job sent, no agent picked',await p.evaluate(()=>/^JOB j\w+: make a snow map/.test(sentMsgs.at(-1))));ok('job shows choosing an agent',/choosing an agent/.test(await t()));
+  await p.click('[data-key="a:ads"]');ok('target picked',/Ads/.test(await p.locator('#toName').innerText()));
+  await p.fill('#q','who is on slot 2');await p.click('#send');await p.waitForTimeout(150);ok('job addressed to ads',await p.evaluate(()=>/^JOB j\w+ for ads: /.test(sentMsgs.at(-1))));
+  await p.click('#tree .fc.pending >> text=Change it');await p.locator('.chbox textarea').first().fill('shorter');await p.evaluate(()=>fire());await p.waitForTimeout(50);
+  ok('typed change survives a live update',await p.locator('#tree .chbox textarea').inputValue()==='shorter');await p.locator('#tree .chbox >> text=Cancel').click();
+  await p.click('#tree .fc.pending >> text=Approve');await p.waitForTimeout(100);ok('approve sent once',await p.evaluate(()=>sentMsgs.filter(x=>/^APPROVE card c1/.test(x)).length===1));ok('no second approve button',await p.locator('#tree .fc.pending >> text=Approve').count()===0);
+  await p.click('[data-key="j:a1"]');await p.locator('#job-a1 >> text=Stop this job').click();await p.waitForTimeout(80);ok('stop flag set',await p.evaluate(()=>S.jobs.a1.stop===true&&/^STOP job a1/.test(sentMsgs.at(-1))));
+  await p.locator('#job-a1 select').selectOption('alerts');await p.waitForTimeout(50);ok('move sent',await p.evaluate(()=>/^MOVE job a1 to alerts/.test(sentMsgs.at(-1))));
+  await p.click('[data-key="t:t1"]');await p.locator('#trig-t1 >> text=Cancel this').click();await p.waitForTimeout(80);ok('trigger cancelled',await p.evaluate(()=>S.triggers.t1.state==='cancelled'));
+  await p.evaluate(()=>{FAIL=1});await p.fill('#q','keep me');await p.click('#send');await p.waitForTimeout(100);ok('failed send keeps text and removes the job',await p.inputValue('#q')==='keep me'&&await p.evaluate(()=>!Object.values(S.jobs).some(j=>j.request==='keep me')));
+  for(const k of ['over','al','sr','ps','ads','tvj','act']){await p.click(`.tab[data-pane=${k}]`);if(await p.locator('#p-'+k).isHidden())ok('tab '+k,false);}ok('old tabs open',!errs.length);
+  await p.close();}
+ await b.close();process.exit(bad?1:0);})();

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheerr Control Room</title>
+<meta name="claude:search" content="Sheerr Weather control room: storm mode, school closures, roads, posts, Facebook, YouTube, ads today and tomorrow, TV loops, yesterday's audience numbers, scheduled tasks, a live tree of the agents and their jobs, and a box to ask questions or give the agents work.">
+<!-- style: Control room. Steel #d5dbe0, black, white panels, alarm red #e8251a; night #16191c. Inter Tight 600 headings + Inter body. -->
+<!-- data: db doc snap/current {data: snapshot}; collections feed (approval / result cards), agents, jobs, triggers (the tree; shapes in docs/agents/README.md). Source: website repo tools/control_room/index.html -->
+<style>
+:root{--bg:#d5dbe0;--panel:#fff;--ink:#0b0d0f;--ink2:#4a5560;--line:#b9c2c9;--red:#e8251a;--yel:#f2c230;--ora:#f08a1c;--grn:#1f9d55;--blue:#1c6fc4;--chip:#eef1f3}
+[data-theme=dark]{--bg:#16191c;--panel:#1f2327;--ink:#eef1f3;--ink2:#9aa6b0;--line:#343b42;--chip:#2a2f34}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em}
+a{color:var(--blue)}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--ink);color:var(--bg)}
+[data-theme=dark] header{background:#0b0d0f;color:#eef1f3}
+header h1{margin:0;font-size:20px;text-transform:uppercase;letter-spacing:.06em}
+header .sp{flex:1}
+header small{opacity:.75}
+header button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:13px}
+main{padding:16px 20px 40px;max-width:1500px;margin:0 auto}
+.storm{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;background:var(--panel);border-left:10px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:16px}
+.storm.on{border-left-color:var(--red)}
+.storm .state{font-size:34px;text-transform:uppercase;line-height:1}
+.storm .state span{display:block;font-size:13px;letter-spacing:.08em;color:var(--ink2);margin-bottom:4px}
+.storm .nums{display:flex;gap:22px}
+.num{text-align:center}.num b{display:block;font:600 30px/1 "Inter Tight",Inter,sans-serif}.num small{color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:13px;white-space:nowrap}
+.chip.yellow{background:var(--yel);color:#2a2100}.chip.orange{background:var(--ora);color:#fff}.chip.red{background:var(--red);color:#fff}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;background:var(--bg);padding:8px 0 10px;margin-bottom:6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 14px/1 Inter,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tab .badge{display:inline-block;min-width:18px;padding:1px 5px;margin-left:5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px}
+.card.al{border-left:8px solid var(--ink2)}.card.al.yellow{border-left-color:var(--yel)}.card.al.orange{border-left-color:var(--ora)}.card.al.red{border-left-color:var(--red)}
+.al h3{margin:0 0 4px;font-size:18px}.al .areas{font-size:14px;margin:4px 0}.al .when{font-size:13px;color:var(--ink2)}
+.al .lede{font-weight:600;margin:10px 0 6px}.al .body{white-space:pre-wrap;font-size:14px;color:var(--ink)}
+.al details summary{cursor:pointer;color:var(--blue);font-size:14px;margin-top:6px}
+.chips .chip{cursor:pointer;border:0;font:inherit;font-size:13px}
+.pane[hidden],.badge[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--panel);border-radius:10px;padding:14px 16px;border:1px solid var(--line);min-width:0}
+.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);display:flex;gap:8px;align-items:center}
+.card h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--grn)}
+.card h2 .dot.bad{background:var(--red)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tile{display:block;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit}
+.tile:hover{border-color:var(--ink2)}
+.tile .k{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);display:flex;gap:7px;align-items:center}
+.tile .k i{width:9px;height:9px;border-radius:50%;background:var(--grn)}.tile .k i.bad{background:var(--red)}
+.tile .v{font:600 22px/1.2 "Inter Tight",Inter,sans-serif;margin-top:4px}
+.tile .s{font-size:13px;color:var(--ink2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+ul.list li:first-child{border-top:0}
+ul.list .t{flex:1 1 200px;min-width:0}
+ul.list .m{color:var(--ink2);font-size:13px}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:1px 6px;border-radius:4px;background:var(--chip);color:var(--ink2);white-space:nowrap}
+.tag.draft{background:var(--yel);color:#2a2100}.tag.future{background:var(--blue);color:#fff}
+.muted{color:var(--ink2)}
+.err{color:var(--red);font-size:13px}
+.stat{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:baseline}
+.stat b{font:600 22px/1.1 "Inter Tight",Inter,sans-serif;text-align:right}
+.up{color:var(--grn);font-size:13px}.down{color:var(--red);font-size:13px}
+.lights{display:grid;gap:8px}
+.light{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.light i{width:12px;height:12px;border-radius:50%;background:var(--grn);flex:none}
+.light i.bad{background:var(--red)}
+.light .t{flex:1}
+.light .m{color:var(--ink2);font-size:13px}
+/* agents tree */
+.ntop{font:600 18px/1.3 "Inter Tight",Inter,sans-serif;margin:4px 0 12px}.ntop button{font:inherit;background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;cursor:pointer}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-left:17px;padding-left:19px}
+.tree li{position:relative;display:flow-root}
+.tree ul>li::before{content:"";position:absolute;left:-19px;top:0;bottom:0;border-left:2px solid var(--line)}
+.tree ul>li:last-child::before{bottom:auto;height:23px}
+.tree ul>li::after{content:"";position:absolute;left:-19px;top:22px;width:17px;border-top:2px solid var(--line)}
+.nd{display:flex;align-items:center;gap:9px;flex-wrap:wrap;width:100%;min-height:44px;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-radius:8px;padding:7px 9px;cursor:pointer}
+.nd:hover{background:var(--chip)}.nd:focus-visible,.btn:focus-visible,.tab:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.nd .car{width:12px;flex:none;color:var(--ink2);transition:transform .15s}.nd[aria-expanded=true] .car{transform:rotate(90deg)}
+.nd .nm{font-weight:600}.ag>.nd{background:var(--panel);border:1px solid var(--line);margin:5px 0}.ag>.nd .nm{font:600 18px/1.2 "Inter Tight",Inter,sans-serif}
+.ag.sel>.nd{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.nd .nt{color:var(--ink2);font-size:14px;flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.st i{width:11px;height:11px;border-radius:50%;background:#8b98a3;flex:none}
+.st.working i{background:var(--grn);animation:pu 1.6s infinite}.st.done i,.st.ready i{background:var(--grn)}.st.needs i,.st.waiting i{background:var(--yel);box-shadow:0 0 0 1px #8a6a00}.st.problem i{background:var(--red)}.st.idle i{background:transparent;box-shadow:inset 0 0 0 2px #8b98a3}
+@keyframes pu{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.st i,.nd .car{animation:none!important;transition:none}}
+.wh{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap;background:var(--panel)}
+.det{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:2px 0 10px;max-width:760px;overflow-wrap:anywhere}
+.det p{margin:0 0 8px;white-space:pre-wrap}.det .btns{margin-top:8px}.det select{font:inherit;font-size:14px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:42px}
+.stp{display:flex;gap:9px;align-items:center;flex-wrap:wrap;min-height:44px;padding:4px 9px}
+.det .fc{border:0;padding:0}.det .fc.pending{border-left:0}
+.to{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);margin-bottom:6px}.to b{color:var(--ink)}.to button{font:inherit;background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;padding:4px}
+@media (max-width:760px){.tree ul{margin-left:9px;padding-left:15px}.tree ul>li::before,.tree ul>li::after{left:-15px}.tree ul>li::after{width:13px}.nd .nt{flex-basis:100%;padding-left:21px}.nd .nm{max-width:calc(100% - 24px)}}
+/* chat dock */
+main{padding-bottom:170px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.dock .in{max-width:1500px;margin:0 auto;padding:10px 16px 12px}
+.log{display:none;flex-direction:column;gap:8px;max-height:38vh;overflow:auto;padding:4px 0 8px}
+.dock.open .log{display:flex}
+.logbar{display:none;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink2);margin-bottom:4px}
+.dock.open .logbar{display:flex}
+.logbar button{background:none;border:0;color:var(--ink2);cursor:pointer;font:inherit;font-size:12px;text-decoration:underline}
+.msg{padding:8px 11px;border-radius:10px;max-width:92%;white-space:pre-wrap;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--panel)}
+.msg.ai{align-self:flex-start;background:var(--chip)}
+.msg.sys{align-self:center;font-size:13px;color:var(--ink2);text-align:center}
+.row{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;min-height:42px;max-height:120px;resize:none;font:inherit;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:0;border-radius:8px;padding:11px 14px;font:600 14px/1 Inter,sans-serif;cursor:pointer;background:var(--chip);color:var(--ink);white-space:nowrap}
+.btn.go{background:var(--red);color:#fff}
+.btn.dark{background:var(--ink);color:var(--panel)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:12px;color:var(--ink2);margin-top:5px}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,560px));gap:12px}
+.fc{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel)}
+.fc.pending{border-left:6px solid var(--yel)}.fc.done{border-left:6px solid var(--grn)}.fc.failed{border-left:6px solid var(--red)}
+.fc h3{margin:0 0 4px;font-size:15px}
+.fc img{max-width:100%;border-radius:6px;margin-top:8px;display:block}
+.fc p{margin:6px 0;white-space:pre-wrap}
+.fc .btns{margin-top:8px}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);margin:10px 0 6px}
+.fbp{background:#fff;color:#050505;border:1px solid #dadde1;border-radius:8px;overflow:hidden;font:15px/1.35 Helvetica,Arial,sans-serif;max-width:520px}
+.fbh{display:flex;gap:8px;align-items:center;padding:12px 12px 6px}.fbh b{font-size:15px}
+.fba{width:40px;height:40px;border-radius:50%;background:#1C8CC4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.fbt{font-size:13px;color:#65676b}
+.fbc{padding:4px 12px 10px;white-space:pre-wrap}
+.fbp img{width:100%;display:block;margin:0;border-radius:0}
+.fbbar{display:flex;justify-content:space-around;border-top:1px solid #dadde1;margin:0 12px;padding:8px 0;color:#65676b;font-weight:600;font-size:14px}
+.fbcm{margin:0 12px 12px;background:#f0f2f5;border-radius:14px;padding:8px 12px;font-size:14px;white-space:pre-wrap}
+.fc p.note{font-size:14px;color:var(--ink2)}
+.chg{margin-top:8px}.chg[hidden]{display:none}.chg textarea{width:100%;min-height:70px;resize:vertical}
+@media (max-width:760px){.storm{grid-template-columns:1fr;gap:10px}.storm .state{font-size:28px}.storm .nums{gap:14px;flex-wrap:wrap}.num b{font-size:24px}main{padding:10px 12px 170px}header{padding:10px 12px}header h1{font-size:16px}.row{flex-wrap:wrap}.row .btns{width:100%}.row .btn{flex:1}}
+.tag.bad{background:#fde2e1;color:#9b1c1c}.tag.warn{background:#fff3c4;color:#7a5a00}li.rg{font-weight:700;margin-top:8px;border:0;color:#4E656F;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sheerr Control Room</h1>
+  <span class="sp"></span>
+  <small id="asof">Loading…</small>
+  <button id="theme" type="button">Dark</button>
+</header>
+<main>
+  <section class="storm" id="storm">
+    <div class="state" id="stState"><span>Storm Mode</span>…</div>
+    <div class="chips" id="stChips"></div>
+    <div class="nums">
+      <div class="num"><b id="nClosed">–</b><small>Schools closed</small></div>
+      <div class="num"><b id="nDelayed">–</b><small>Delayed</small></div>
+      <div class="num"><b id="nRoadsC">–</b><small>Road closures</small></div>
+      <div class="num"><b id="nRoadsP">–</b><small>Trouble spots</small></div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-pane="ag" aria-selected="true">Agents<span class="badge" id="agBadge" hidden>0</span></button>
+    <button class="tab" role="tab" data-pane="over">Overview</button>
+    <button class="tab" role="tab" data-pane="al">Warnings<span class="badge" id="alBadge" hidden>0</span></button>
+    <button class="tab" role="tab" data-pane="sr">Schools &amp; roads</button>
+    <button class="tab" role="tab" data-pane="ps">Posts &amp; social</button>
+    <button class="tab" role="tab" data-pane="ads">Ads</button>
+    <button class="tab" role="tab" data-pane="tvj">TV &amp; jobs</button>
+    <button class="tab" role="tab" data-pane="act">Activity<span class="badge" id="pendBadge" hidden>0</span></button>
+  </nav>
+  <section class="pane" id="p-ag">
+    <div class="ntop" id="needs" role="status">Loading the agents…</div>
+    <ul class="tree" id="tree"></ul>
+  </section>
+  <section class="pane" id="p-over" hidden><div class="tiles" id="tiles"></div></section>
+  <section class="pane" id="p-al" hidden><div class="grid muted" id="alerts">Loading…</div></section>
+  <section class="pane grid" id="p-sr" hidden>
+    <div class="card"><h2><span class="dot" id="dSchools"></span>Schools</h2><div id="schools" class="muted">Loading…</div></div>
+    <div class="card"><h2><span class="dot" id="dRoads"></span>Roads</h2><div id="roads" class="muted">Loading…</div></div>
+  </section>
+  <section class="pane grid" id="p-ps" hidden>
+    <div class="card"><h2><span class="dot" id="dPosts"></span>Website posts</h2><ul class="list" id="posts"></ul></div>
+    <div class="card"><h2><span class="dot" id="dFb"></span>Facebook</h2><ul class="list" id="fb"></ul></div>
+    <div class="card"><h2><span class="dot" id="dYt"></span>YouTube</h2><ul class="list" id="yt"></ul></div>
+    <div class="card"><h2><span class="dot" id="dStats"></span>Yesterday's audience</h2><div id="stats" class="muted">Loading…</div></div>
+  </section>
+  <section class="pane grid" id="p-ads" hidden>
+    <div class="card"><h2><span class="dot" id="dAds"></span>Ads today</h2><ul class="list" id="adsToday"></ul></div>
+    <div class="card"><h2>Starts and ends this week</h2><ul class="list" id="adsWeek"></ul><div id="adsLinks" style="margin-top:8px"></div></div>
+  </section>
+  <section class="pane grid" id="p-tvj" hidden>
+    <div class="card"><h2><span class="dot" id="dTv"></span>TV loops</h2><div class="lights" id="tv"></div></div>
+    <div class="card"><h2><span class="dot" id="dTasks"></span>Scheduled jobs</h2><ul class="list" id="tasks"></ul></div>
+  </section>
+  <section class="pane" id="p-act" hidden><div class="feed" id="feed"><div class="muted">Nothing yet.</div></div></section>
+</main>
+<div class="dock" id="chat">
+  <div class="in">
+    <div class="logbar"><span>Chat</span><button type="button" id="hideLog">Hide</button></div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="to" id="to"><span>To: <b id="toName">the dispatcher picks the agent</b></span><button type="button" id="toClear" hidden>Let the dispatcher pick</button></div>
+    <div class="row" id="jobspot">
+      <textarea id="q" rows="1" placeholder="Type a job or a question…"></textarea>
+      <div class="btns">
+        <button class="btn dark" id="ask" type="button">Ask</button>
+        <button class="btn go" id="send" type="button" disabled>Send job</button>
+      </div>
+    </div>
+    <div class="hint" id="sendHint">Ask = quick answer from this page. Send job = an agent does it. Anything public still waits for your Approve.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e;};
+const safeUrl=u=>(typeof u==="string"&&(u.startsWith("https://")||u.startsWith("/_blob/")))?u:null;
+const fmt=n=>(typeof n==="number")?n.toLocaleString("en-CA"):"–";
+const nlTime=(t)=>{try{const d=typeof t==="number"?new Date(t*1000):new Date(t);if(isNaN(d))return "";return d.toLocaleString("en-CA",{timeZone:"America/St_Johns",weekday:"short",hour:"numeric",minute:"2-digit"});}catch(e){return "";}};
+const link=(text,url)=>{const u=safeUrl(url);if(!u)return el("span","t",text);const a=el("a","t",text);a.href=u;a.target="_blank";a.rel="noopener";return a;};
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild);return n;}
+function dot(id,ok){const d=$(id);if(d)d.classList.toggle("bad",!ok);}
+function errInto(node,sec){clear(node);node.appendChild(el("div","err","Couldn't load: "+((sec&&sec.error)||"no data")));}
+
+// theme
+const themeBtn=$("theme");
+function setTheme(t){document.documentElement.dataset.theme=t;themeBtn.textContent=t==="dark"?"Light":"Dark";try{localStorage.setItem("crTheme",t);}catch(e){}}
+try{const s=localStorage.getItem("crTheme");if(s)setTheme(s);else if(matchMedia("(prefers-color-scheme: dark)").matches)setTheme("dark");}catch(e){}
+themeBtn.onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+
+const dday=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");if(!m)return s||"";return new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString("en-CA",{weekday:"short",month:"short",day:"numeric"});};
+let SNAP=null;
+// tabs
+function showTab(k){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.pane===k)));
+  document.querySelectorAll(".pane").forEach(p=>{p.hidden=p.id!=="p-"+k;});try{localStorage.setItem("crTab2",k);}catch(e){}}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>showTab(t.dataset.pane));
+try{const k=localStorage.getItem("crTab2");if(k&&document.getElementById("p-"+k))showTab(k);}catch(e){}
+$("hideLog").onclick=()=>$("chat").classList.remove("open");
+function tile(pane,key,ok,value,sub){const b=el("button","tile");b.type="button";b.onclick=()=>{showTab(pane);scrollTo({top:0});};
+  const k=el("div","k");const i=el("i",ok?"":"bad");k.appendChild(i);k.appendChild(document.createTextNode(key));b.appendChild(k);
+  b.appendChild(el("div","v",value));if(sub)b.appendChild(el("div","s",sub));return b;}
+function renderAlerts(A){const box=$("alerts");clear(box);box.classList.remove("muted");
+  const L=A.list||[];const bg=$("alBadge");bg.hidden=!L.length;bg.textContent=String(L.length);
+  if(A.ok===false){box.appendChild(el("div","err","Couldn't load: "+(A.error||"")));return;}
+  if(!L.length){box.appendChild(el("div","card muted","No warnings, watches, advisories or statements in effect for NL."));return;}
+  L.forEach(a=>{const c=el("div","card al "+(["yellow","orange","red"].includes(a.colour)?a.colour:""));
+    c.appendChild(el("h3",null,a.name));
+    c.appendChild(el("div","areas",(a.areas||[]).join(" · ")));
+    const w=[];if(a.end)w.push("Until "+nlTime(a.end)+" NL time");if(a.issued)w.push("issued "+nlTime(a.issued));c.appendChild(el("div","when",w.join(" · ")));
+    if(a.lede)c.appendChild(el("div","lede",a.lede));
+    const rest=(a.text||"").replace(a.lede||"","").trim();
+    if(rest){const d=el("details");d.open=L.length<=3;d.appendChild(el("summary",null,"Full bulletin"));d.appendChild(el("div","body",rest));c.appendChild(d);}
+    box.appendChild(c);});
+  box.appendChild(el("div","hint","From Environment Canada"+(A.time?", checked "+nlTime(A.time):"")+" · Labrador times may be given in Atlantic time in the bulletin itself."));
+}
+function renderTiles(s){const T=clear($("tiles"));
+  {const L=(s.alerts||{}).list||[];const wn=L.filter(a=>a.type!=="statement");
+   T.appendChild(tile("al","Warnings",(s.alerts||{}).ok!==false,L.length?L.length+" in effect":"None",L.map(a=>a.name+" ("+(a.areas||[]).length+")").join(" · ")||"Nothing in effect for NL"));}
+  const sc=s.schools||{},p=s.posts||{},f=s.facebook||{},y=s.youtube||{},sa=s.stats||{},ad=s.ads||{},tv=s.tv||{},tk=s.tasks||{};
+  const cnt=t=>((sc.groups||[]).filter(g=>g.type===t).reduce((a,g)=>a+(g.count||0),0));
+  T.appendChild(tile("sr","Schools",!!sc.ok,sc.ok?cnt("closed")+" closed · "+cnt("delayed")+" delayed":"–",sc.ok?("NLSchools "+nlTime(sc.time)):(sc.error||"")));
+  const worst=(sc.regions||[]).filter(r=>!/^bare/i.test(r.main||"")).map(r=>r.name+": "+r.main.toLowerCase());
+  T.appendChild(tile("sr","Roads",!!sc.ok,sc.ok?fmt(sc.closures)+" closures · "+fmt(sc.problems)+" trouble spots":"–",worst.join(" · ")||"Mostly bare"));
+  const lp=(p.list||[])[0];T.appendChild(tile("ps","Latest post",!!p.ok,lp?(lp.kind||"Post"):"–",lp?lp.title+" · "+nlTime(lp.date):""));
+  const dr=(p.list||[]).filter(x=>x.status!=="publish").length;if(dr)T.appendChild(tile("ps","Drafts / scheduled",true,String(dr),(p.list||[]).filter(x=>x.status!=="publish").map(x=>x.title).join(" · ")));
+  const lf=(f.list||[])[0];T.appendChild(tile("ps","Facebook",!!f.ok,lf?"Last post "+nlTime(lf.time):"–",lf?lf.text:""));
+  const ly=(y.list||[])[0];T.appendChild(tile("ps","YouTube",!!y.ok,ly?fmt(ly.views)+" views":"–",ly?ly.title:""));
+  if(sa.ok){const a=sa.app||{},pc=a.before?Math.round((a.day-a.before)/a.before*100):null;
+    T.appendChild(tile("ps","Yesterday",true,fmt(a.day)+" app views",(pc!=null?(pc>=0?"▲ ":"▼ ")+Math.abs(pc)+"% · ":"")+fmt(sa.fb&&sa.fb.day)+" Facebook · "+fmt(sa.web&&sa.web.day)+" web"));}
+  else T.appendChild(tile("ps","Yesterday",false,"–",sa.error||""));
+  const spots=(ad.today||[]).length,open=(ad.today||[]).filter(r=>!(r.who||[]).length).length;
+  const wk=(ad.week||[])[0];T.appendChild(tile("ads","Ads today",!!ad.ok&&!open,spots+" spots"+(open?" · "+open+" open":" filled"),wk?"Next: "+wk.who+" "+wk.what+" "+dday(wk.date):"No changes this week"));
+  const bad=(tv.list||[]).filter(r=>!r.ok);T.appendChild(tile("tvj","TV loops",!!tv.ok&&!bad.length,((tv.list||[]).length-bad.length)+" of "+(tv.list||[]).length+" OK",bad.length?"Problem: "+bad.map(r=>r.name).join(", "):"All loops have data"));
+  const nx=(tk.list||[]).filter(r=>r.next).sort((a,b)=>new Date(a.next)-new Date(b.next))[0];
+  T.appendChild(tile("tvj","Scheduled jobs",!(tk.list||[]).some(r=>r.last==="failed"),String((tk.list||[]).length),nx?"Next: "+nx.name+" · "+nlTime(nx.next):""));
+}
+
+function render(s){
+  SNAP=s;drawTree();
+  $("asof").textContent="Updated "+(s.built_nl||nlTime(s.built));
+  // storm
+  const st=s.storm||{};
+  const box=$("storm");box.classList.toggle("on",!!st.on);
+  const ss=$("stState");clear(ss);ss.appendChild(el("span",null,"Storm Mode"+(st.mode&&st.mode!=="auto"?" ("+st.mode+")":"")));
+  ss.appendChild(document.createTextNode(st.ok===false?"Unknown":(st.on?"On · "+(st.colour||""):"Off")));
+  const ch=clear($("stChips"));
+  (st.alerts||[]).forEach(a=>{const c=el("button","chip "+(["yellow","orange","red"].includes(a.colour)?a.colour:""),a.name+(a.areas?" · "+a.areas+" areas":""));c.type="button";c.title="See the warning";c.onclick=()=>showTab("al");ch.appendChild(c);});
+  if(!(st.alerts||[]).length)ch.appendChild(el("span","chip","No watches or warnings"));
+  const sc=s.schools||{};
+  const cnt=t=>((sc.groups||[]).filter(g=>g.type===t).reduce((a,g)=>a+(g.count||0),0));
+  $("nClosed").textContent=sc.ok?cnt("closed"):(st.schools?st.schools.closed:"–");
+  $("nDelayed").textContent=sc.ok?cnt("delayed"):(st.schools?st.schools.delayed:"–");
+  $("nRoadsC").textContent=sc.ok?fmt(sc.closures):"–";
+  $("nRoadsP").textContent=sc.ok?fmt(sc.problems):"–";
+  renderTiles(s);renderAlerts(s.alerts||{});
+
+  // schools
+  const sn=$("schools");dot("dSchools",!!sc.ok);
+  if(!sc.ok)errInto(sn,sc);else{clear(sn);sn.classList.remove("muted");
+    if(!(sc.groups||[]).length)sn.appendChild(el("div","muted","No closures or delays listed."));
+    (sc.groups||[]).forEach(g=>{const h=el("div",null);h.style.margin="6px 0 2px";const b=el("b",null,g.status+" ("+g.count+")");h.appendChild(b);sn.appendChild(h);
+      sn.appendChild(el("div","muted",(g.towns||[]).join(", ")));});
+    sn.appendChild(el("div","hint","NLSchools as of "+nlTime(sc.time)));}
+  // roads
+  const rn=$("roads");dot("dRoads",!!sc.ok);
+  if(!sc.ok)errInto(rn,sc);else{clear(rn);rn.classList.remove("muted");
+    if((sc.closure_items||[]).length){rn.appendChild(el("b",null,"Closures & incidents ("+sc.closure_items.length+")"));const cu=el("ul","list");sc.closure_items.forEach(c=>{const li=el("li");li.appendChild(el("span","tag bad",c.label||"Closed"));li.appendChild(el("span","t",c.text||c.road||""));cu.appendChild(li);});rn.appendChild(cu);}
+    else if((sc.closure_list||[]).length){rn.appendChild(el("div",null,"Closed / incidents: "+sc.closure_list.join(", ")));}
+    if((sc.problem_list||[]).length){rn.appendChild(el("b",null,"Trouble spots ("+sc.problem_list.length+")"));let last="";const pu=el("ul","list");
+      sc.problem_list.forEach(p=>{if(p.region!==last){last=p.region;const h=el("li","rg",p.region||"");pu.appendChild(h);}
+        const li=el("li");li.appendChild(el("span","tag "+(p.cls==="bad"?"bad":p.cls==="closed"?"bad":"warn"),p.cond||""));li.appendChild(el("span","t",(p.road||"")+(p.where?" · "+p.where:"")));pu.appendChild(li);});rn.appendChild(pu);}
+    rn.appendChild(el("b",null,"By region"));
+    const ul=el("ul","list");(sc.regions||[]).forEach(r=>{const li=el("li");li.appendChild(el("span","t",r.name));li.appendChild(el("span","m",r.main));ul.appendChild(li);});rn.appendChild(ul);
+    if(sc.wreckhouse)rn.appendChild(el("div","hint","Wreckhouse: "+(sc.wreckhouse.text||"")));}
+  // posts
+  const p=s.posts||{};const pl=clear($("posts"));dot("dPosts",!!p.ok);
+  if(!p.ok)pl.appendChild(el("li","err","Couldn't load: "+(p.error||"")));
+  (p.list||[]).forEach(x=>{const li=el("li");li.appendChild(el("span","tag "+(x.status==="draft"?"draft":x.status==="future"?"future":""),x.status==="publish"?(x.kind||"post"):x.status==="future"?"scheduled":x.status));
+    li.appendChild(link(x.title,x.link));li.appendChild(el("span","m",nlTime(x.date)));
+    if(safeUrl(x.edit)){const a=el("a","m","edit");a.href=x.edit;a.target="_blank";a.rel="noopener";li.appendChild(a);}pl.appendChild(li);});
+  // facebook
+  const f=s.facebook||{};const fl=clear($("fb"));dot("dFb",!!f.ok);
+  if(!f.ok)fl.appendChild(el("li","err","Couldn't load: "+(f.error||"")));
+  (f.list||[]).forEach(x=>{const li=el("li");li.appendChild(link((x.text||"(no text)").slice(0,110),x.url));li.appendChild(el("span","m",nlTime(x.time)));fl.appendChild(li);});
+  // youtube
+  const y=s.youtube||{};const yl=clear($("yt"));dot("dYt",!!y.ok);
+  if(!y.ok)yl.appendChild(el("li","err","Couldn't load: "+(y.error||"")));
+  (y.list||[]).forEach(x=>{const li=el("li");li.appendChild(link(x.title,x.url));li.appendChild(el("span","m",fmt(x.views)+" views · "+nlTime(x.time)));yl.appendChild(li);});
+  // stats
+  const sa=s.stats||{};const sn2=$("stats");dot("dStats",!!sa.ok);
+  if(!sa.ok)errInto(sn2,sa);else{clear(sn2);sn2.classList.remove("muted");
+    sn2.appendChild(el("div","hint",(sa.label||"Yesterday")+" vs the day before"));
+    const g=el("div","stat");g.style.marginTop="6px";
+    const row=(name,v,b)=>{g.appendChild(el("span",null,name));g.appendChild(el("b",null,fmt(v)));
+      if(typeof v==="number"&&typeof b==="number"&&b>0){const pc=Math.round((v-b)/b*100);g.appendChild(el("span",pc>=0?"up":"down",(pc>=0?"▲ ":"▼ ")+Math.abs(pc)+"%"));}else g.appendChild(el("span"));};
+    row("Website views",sa.web&&sa.web.day,sa.web&&sa.web.before);
+    row("App views",sa.app&&sa.app.day,sa.app&&sa.app.before);
+    row("Facebook views",sa.fb&&sa.fb.day,sa.fb&&sa.fb.before);
+    row("Facebook people",sa.fb&&sa.fb.ppl,sa.fb&&sa.fb.ppl_before);
+    row("Ad impressions",sa.ads&&sa.ads.day,sa.ads&&sa.ads.before);
+    sn2.appendChild(g);}
+  // ads
+  const ad=s.ads||{};const at=clear($("adsToday"));dot("dAds",!!ad.ok);
+  if(!ad.ok)at.appendChild(el("li","err","Couldn't load: "+(ad.error||"")));
+  const tom={};(ad.tomorrow||[]).forEach(r=>{tom[r.spot]=whoText(r.who);});
+  (ad.today||[]).forEach(r=>{const li=el("li");li.appendChild(el("span","t",r.spot));const w=whoText(r.who);const m=el("span","m",w);m.style.whiteSpace="normal";m.style.textAlign="right";m.style.flex="0 1 60%";li.appendChild(m);
+    if(tom[r.spot]!==undefined&&tom[r.spot]!==w)li.appendChild(el("span","tag future","tmrw: "+tom[r.spot]));at.appendChild(li);});
+  const aw=clear($("adsWeek"));
+  if(!(ad.week||[]).length)aw.appendChild(el("li","muted","No starts or ends in the next 7 days."));
+  (ad.week||[]).forEach(r=>{const li=el("li");li.appendChild(el("span","tag "+(r.what==="starts"?"future":""),r.what));li.appendChild(el("span","t",(r.who||"")+(r.name?" · "+r.name:"")));li.appendChild(el("span","m",dday(r.date)));aw.appendChild(li);});
+  const al=clear($("adsLinks"));
+  if(safeUrl(ad.planner)){al.appendChild(link("Open the App Ad Planner",ad.planner));}
+  al.appendChild(document.createTextNode("  "));al.appendChild(link("Ad tracker","https://sheerrweather.ca/ads/"));
+  // tv
+  const tv=s.tv||{};const tl=clear($("tv"));let allOk=!!tv.ok;
+  (tv.list||[]).forEach(r=>{if(!r.ok)allOk=false;const d=el("div","light");const i=el("i",r.ok?"":"bad");d.appendChild(i);d.appendChild(link(r.name,r.url));
+    d.appendChild(el("span","m",(r.note||"")+(r.updated?" · "+nlTime(r.updated):"")));tl.appendChild(d);});
+  if(!tv.ok)tl.appendChild(el("div","err","Couldn't load: "+(tv.error||"")));
+  dot("dTv",allOk);
+  // tasks
+  const tk=s.tasks||{};const kl=clear($("tasks"));dot("dTasks",tk.ok!==false);
+  if(!tk.list)kl.appendChild(el("li","muted","Not in this snapshot."));
+  (tk.list||[]).forEach(r=>{const li=el("li");li.appendChild(el("span",r.last==="failed"?"tag draft":"tag",r.last||"—"));li.appendChild(el("span","t",r.name));li.appendChild(el("span","m",r.next?("next "+nlTime(r.next)):""));kl.appendChild(li);});
+}
+function whoText(w){const seen={};(w||[]).forEach(x=>{seen[x.who]=Math.max(seen[x.who]||0,x.share||0);});
+  const k=Object.keys(seen);if(!k.length)return "OPEN";return k.map(n=>n+(seen[n]&&seen[n]<100?" "+seen[n]+"%":"")).join(", ");}
+
+// chat log
+const log=$("log");
+function say(cls,text){$("chat").classList.add("open");const m=el("div","msg "+cls,text);log.appendChild(m);log.scrollTop=log.scrollHeight;return m;}
+
+// feed cards
+let comments=null,canSend="off";
+const drafts={},sent={};
+function buildCard(id,c,pre){
+  const status=["pending","done","failed","info"].includes(c.status)?c.status:"info";
+  const card=el("div","fc "+status);card.id=(pre||"")+"card-"+String(id).replace(/[^A-Za-z0-9_-]/g,"");card.dataset.card=id;
+  const top=el("div");top.appendChild(el("span","tag "+(status==="pending"?"draft":""),status==="pending"?"needs your OK":status));
+  top.appendChild(el("span","hint","  "+nlTime(c.t)));card.appendChild(top);
+  card.appendChild(el("h3",null,c.title||"Update"));
+  const img=safeUrl(c.img);
+  if(c.fb&&typeof c.fb==="object"){
+    card.appendChild(el("div","lbl","How the post will look"));
+    const fb=el("div","fbp");const hd=el("div","fbh");hd.appendChild(el("div","fba","ES"));
+    const who=el("div");who.appendChild(el("b",null,c.fb.page||"Meteorologist Eddie Sheerr"));who.appendChild(el("div","fbt",c.fb.when||"Just now · 🌎"));hd.appendChild(who);fb.appendChild(hd);
+    if(c.fb.caption)fb.appendChild(el("div","fbc",c.fb.caption));
+    const fi=safeUrl(c.fb.img)||img;if(fi){const im=el("img");im.src=fi;im.alt="Post image";im.loading="lazy";fb.appendChild(im);}
+    const bar=el("div","fbbar");["👍 Like","💬 Comment","↗ Share"].forEach(t=>bar.appendChild(el("span",null,t)));fb.appendChild(bar);
+    if(c.fb.comment){const cm=el("div","fbcm");cm.appendChild(el("b",null,(c.fb.page||"Meteorologist Eddie Sheerr")+" "));cm.appendChild(document.createTextNode(c.fb.comment));fb.appendChild(cm);}
+    card.appendChild(fb);
+    if(c.text){card.appendChild(el("div","lbl","Claude's notes (not posted)"));card.appendChild(el("p","note",c.text));}
+  }else{
+    if(c.text)card.appendChild(el("p",null,c.text));
+    if(img){const im=el("img");im.src=img;im.alt=c.title||"preview";im.loading="lazy";card.appendChild(im);}
+  }
+  addLinks(card,c.links);
+  if(status==="pending"){
+    if(sent[id]===c.t){card.appendChild(el("p","note","Sent. Waiting for the dispatcher."));return card;}
+    const b=el("div","btns");
+    const ok=el("button","btn go","Approve");ok.type="button";
+    const ch=el("button","btn","Change it…");ch.type="button";
+    ok.onclick=async()=>{if(await sendFrom(card,"APPROVE card "+id+" ("+(c.title||"")+")",ok)){sent[id]=c.t;redraw();}};
+    const box=()=>{if(card.querySelector(".chbox"))return;const bx=el("div","chbox");const ta=el("textarea");ta.rows=3;ta.placeholder="What should change? (e.g. new caption wording)";ta.setAttribute("aria-label","What should change");ta.style.width="100%";ta.dataset.draft=id;ta.value=drafts[id]||"";
+      ta.oninput=()=>{drafts[id]=ta.value;};
+      const sb=el("button","btn go","Send change");sb.type="button";const cx=el("button","btn","Cancel");cx.type="button";
+      sb.onclick=async()=>{const t=ta.value.trim();if(!t){ta.focus();return;}if(await sendFrom(card,"CHANGE card "+id+" ("+(c.title||"")+"): "+t,sb)){delete drafts[id];sent[id]=c.t;redraw();}};
+      cx.onclick=()=>{delete drafts[id];bx.remove();};bx.appendChild(ta);const r=el("div","btns");r.appendChild(sb);r.appendChild(cx);bx.appendChild(r);card.appendChild(bx);return ta;};
+    ch.onclick=()=>{drafts[id]=drafts[id]||"";const ta=box();if(ta)ta.focus();};
+    if(canSend!=="available"){ok.disabled=true;ch.disabled=true;}
+    b.appendChild(ok);b.appendChild(ch);card.appendChild(b);
+    if(drafts[id]!==undefined)box();}
+  return card;
+}
+function addLinks(node,links){(Array.isArray(links)?links:[]).forEach(l=>{const u=safeUrl(l&&l.url);if(u){const d=el("div");d.appendChild(link(l.label||u,u));node.appendChild(d);}});}
+let FEED=[];
+function renderFeed(docs){
+  FEED=docs;const fd=clear($("feed"));const pend=docs.filter(d=>(d.data()||{}).status==="pending").length;const bg=$("pendBadge");bg.hidden=!pend;bg.textContent=String(pend);
+  if(!docs.length){fd.appendChild(el("div","muted","Nothing yet. Finished jobs and things to approve show up here."));return;}
+  docs.forEach(snap=>fd.appendChild(buildCard(snap.id,snap.data()||{})));
+}
+
+// agents tree
+const AG=[["forecast","Forecast & Blog"],["alerts","Alerts & Social"],["channel","24-Hour Channel & Website"],["ads","Ads & Sponsors"]];
+const AGN=Object.fromEntries(AG);const LIVE=["new","queued","working","needs","question"];
+const WORD={"new":"choosing an agent",queued:"in line",working:"working",needs:"needs you",question:"needs an answer",done:"done",failed:"problem",stopped:"stopped",waiting:"waiting",idle:"idle",ready:"ready",problem:"problem",next:"next",cancelled:"cancelled",expired:"expired"};
+const CLS={"new":"waiting",queued:"idle",working:"working",needs:"needs",question:"needs",done:"done",failed:"problem",stopped:"idle",waiting:"waiting",idle:"idle",ready:"ready",problem:"problem",next:"idle",cancelled:"idle",expired:"idle"};
+const open={};let AGENTS={},JOBS=[],TRIGS=[],dbx=null,target=null,treeOk=false;
+const STALE=20*60;
+const nowS=()=>Date.now()/1000;
+const ago=t=>{const m=Math.max(0,Math.round((nowS()-t)/60));return m<1?"just now":m<60?m+" min":m<1440?Math.round(m/60)+" h":Math.round(m/1440)+" d";};
+function stat(k,word){const s=el("span","st "+(CLS[k]||"idle"));s.appendChild(el("i"));s.appendChild(document.createTextNode(word||WORD[k]||k));return s;}
+function node(key,name,k,note,where,def,word){
+  const li=el("li");const b=el("button","nd");b.type="button";b.dataset.key=key;
+  const ex=open[key]===undefined?!!def:open[key];b.setAttribute("aria-expanded",String(ex));
+  const car=el("span","car","▸");car.setAttribute("aria-hidden","true");b.appendChild(car);b.appendChild(el("span","nm",name));b.appendChild(stat(k,word));
+  if(note)b.appendChild(el("span","nt",note));if(where)b.appendChild(el("span","wh","→ "+where));
+  b.onclick=()=>{open[key]=!ex;drawTree();};li.appendChild(b);return {li,ex,b};}
+const staleJob=j=>j.state==="working"&&nowS()-(j.t||0)>STALE;
+function act(label,cls,fn){const b=el("button","btn "+cls,label);b.type="button";b.disabled=canSend!=="available";b.onclick=()=>fn(b);return b;}
+function jobNode(j){
+  const card=j.card&&FEED.find(d=>d.id===j.card);const cd=card&&card.data();
+  let k=j.state||"new";if(cd&&cd.status==="pending"&&LIVE.includes(k))k="needs";
+  const late=staleJob(j);const live=LIVE.includes(k);
+  const note=late?"No word since "+nlTime(j.t):k==="queued"?(j.why||"Waiting its turn"):live?(j.now||j.why||""):(j.end?nlTime(j.end):"");
+  const n=node("j:"+j.id,j.title||j.request||"Job",late?"problem":k,note+(live&&!late&&j.start&&k==="working"?(note?" · ":"")+ago(j.start):""),j.where,k==="needs"||k==="question"||k==="failed"&&nowS()-(j.t||0)<86400);
+  const steps=()=>{if(!(Array.isArray(j.steps)&&j.steps.length))return;const u=el("ul");j.steps.forEach(s=>{const li=el("li");const x=el("div","stp");x.appendChild(el("span",null,s.name||""));x.appendChild(stat(s.state||"next"));if(s.where)x.appendChild(el("span","wh","→ "+s.where));li.appendChild(x);u.appendChild(li);});n.li.appendChild(u);};
+  if(!n.ex){if(live)steps();return n.li;}
+  const d=el("div","det");d.id="job-"+String(j.id).replace(/[^A-Za-z0-9_-]/g,"");
+  if(j.request&&j.request!==j.title){d.appendChild(el("div","lbl","What was asked"));d.appendChild(el("p",null,j.request));}
+  if(j.why&&j.agent){d.appendChild(el("div","lbl","Why this agent"));d.appendChild(el("p",null,j.why));}
+  if(j.question&&k==="question"){d.appendChild(el("div","lbl","The dispatcher asks"));d.appendChild(el("p",null,j.question));
+    const ta=el("textarea");ta.dataset.draft="q"+j.id;ta.setAttribute("aria-label","Your answer");ta.style.width="100%";ta.value=drafts["q"+j.id]||"";ta.oninput=()=>{drafts["q"+j.id]=ta.value;};d.appendChild(ta);
+    const r=el("div","btns");r.appendChild(act("Send answer","go",async b=>{const t=ta.value.trim();if(!t){ta.focus();return;}if(await sendFrom(d,"ANSWER job "+j.id+": "+t,b)){delete drafts["q"+j.id];drawTree();}}));d.appendChild(r);}
+  if(j.result){d.appendChild(el("div","lbl",k==="failed"?"What went wrong":"Result"));d.appendChild(el("p",null,j.result));}
+  if(cd)d.appendChild(buildCard(card.id,cd,"t"));
+  addLinks(d,j.links);
+  if(live){const r=el("div","btns");
+    if(j.stop)r.appendChild(el("span","note","Stop requested. It takes effect when the agent next checks in."));
+    else r.appendChild(act("Stop this job","",async b=>{b.disabled=true;try{await dbx.doc("jobs/"+j.id).update({stop:true});}catch(e){say("sys","Couldn't mark it stopped ("+((e&&e.code)||"error")+"). Try again.");b.disabled=false;return;}sendFrom(d,"STOP job "+j.id+" ("+(j.title||"")+")");}));
+    const sel=el("select");sel.setAttribute("aria-label","Move this job to another agent");sel.appendChild(new Option("Move to…",""));AG.filter(a=>a[0]!==j.agent).forEach(a=>sel.appendChild(new Option(a[1],a[0])));sel.disabled=canSend!=="available";
+    sel.onchange=()=>{const v=sel.value;if(v)sendFrom(d,"MOVE job "+j.id+" to "+v+" ("+(j.title||"")+")");sel.value="";};r.appendChild(sel);d.appendChild(r);}
+  if(!d.childNodes.length)d.appendChild(el("p","muted","No details yet."));
+  n.li.appendChild(d);
+  steps();
+  return n.li;}
+function trigNode(t){const ended=t.state!=="waiting"||t.expires&&nowS()>t.expires;const k=t.state==="waiting"&&ended?"expired":t.state;
+  const n=node("t:"+t.id,t.title||"Watch",k,ended?nlTime(t.t):(t.cond||"")+(t.now?" · "+t.now:""),t.where,false,k==="waiting"?"waiting for its moment":null);
+  if(!n.ex)return n.li;const d=el("div","det");d.id="trig-"+String(t.id).replace(/[^A-Za-z0-9_-]/g,"");
+  const p=(l,v)=>{if(v){d.appendChild(el("div","lbl",l));d.appendChild(el("p",null,v));}};
+  p("You approved",t.words?"“"+t.words+"”":"");p("What happens",t.action);p("Runs once. Expires",t.expires?nlTime(t.expires):"");p("Result",t.result);addLinks(d,t.links);
+  if(!ended){const r=el("div","btns");r.appendChild(act("Cancel this","",async b=>{b.disabled=true;try{await dbx.doc("triggers/"+t.id).update({state:"cancelled",t:Math.floor(nowS())});}catch(e){say("sys","Couldn't cancel it ("+((e&&e.code)||"error")+"). Try again.");b.disabled=false;return;}sendFrom(d,"CANCEL trigger "+t.id+" ("+(t.title||"")+")");}));d.appendChild(r);}
+  n.li.appendChild(d);return n.li;}
+function setTarget(a){target=a;$("toName").textContent=a?AGN[a]:"the dispatcher picks the agent";$("toClear").hidden=!a;}
+$("toClear").onclick=()=>{setTarget(null);drawTree();};
+const jobNeeds=j=>{if(!LIVE.includes(j.state))return false;if(j.state==="needs"||j.state==="question")return true;const c=j.card&&FEED.find(d=>d.id===j.card);return !!c&&c.data().status==="pending";};
+function drawTree(){
+  if(!treeOk)return;const f=document.activeElement;const fk=f&&f.dataset&&(f.dataset.key||f.dataset.draft),isD=f&&f.dataset&&f.dataset.draft,pos=isD?f.selectionStart:0,inTree=f&&$("tree").contains(f);
+  const T=clear($("tree"));const need=JOBS.filter(jobNeeds);const cards=FEED.filter(d=>d.data().status==="pending"&&!JOBS.some(j=>j.card===d.id));
+  const tot=need.length+cards.length;const bg=$("agBadge");bg.hidden=!tot;bg.textContent=String(tot);
+  const nb=clear($("needs"));
+  if(tot){nb.appendChild(document.createTextNode(tot===1?"1 thing needs you. ":tot+" things need you. "));const b=el("button",null,"Show me");b.type="button";b.onclick=()=>{if(!need.length){showTab("act");return;}need.forEach(j=>{open["j:"+j.id]=true;if(j.agent)open["a:"+j.agent]=true;});drawTree();const n=document.querySelector('[data-key="j:'+need[0].id+'"]');if(n){n.scrollIntoView({block:"center"});n.focus();}};nb.appendChild(b);}
+  else{const w=JOBS.filter(j=>j.state==="working").length;nb.textContent="Nothing needs you right now."+(w?" "+w+(w===1?" job is":" jobs are")+" running.":"");}
+  const ds=AGENTS.dispatcher||{};const un=JOBS.filter(j=>!j.agent&&LIVE.includes(j.state));
+  const dk=canSend==="no_session"?"problem":un.length?"working":(ds.state||"ready");
+  const root=node("root","Dispatcher",dk,dk==="problem"?"Claude's session isn't connected, so jobs can't be sent right now.":(ds.note||"Takes your jobs and gives them to the right agent"),null,true);
+  root.li.className="ag";T.appendChild(root.li);
+  if(root.ex){const u=el("ul");un.forEach(j=>u.appendChild(jobNode(j)));
+    AG.forEach(([id,nm])=>{const a=AGENTS[id];const js=JOBS.filter(j=>j.agent===id);const lv=js.filter(j=>LIVE.includes(j.state));const dn=js.filter(j=>!LIVE.includes(j.state)).slice(0,6);
+      const tr=TRIGS.filter(t=>t.agent===id&&(t.state==="waiting"&&!(t.expires&&nowS()>t.expires)||nowS()-(t.t||0)<86400));
+      const nd=lv.filter(jobNeeds).length,late=lv.some(staleJob),wk=lv.find(j=>j.state==="working");
+      const lateA=a&&a.state==="working"&&nowS()-(a.t||0)>STALE;
+      const k=!a?"idle":late||lateA||a.state==="problem"?"problem":nd?"needs":wk||a.state==="working"?"working":tr.some(t=>t.state==="waiting")&&!lv.length?"waiting":"idle";
+      const sch=((SNAP&&SNAP.tasks&&SNAP.tasks.list)||[]).filter(x=>x.agent===id&&x.next).sort((p,q)=>new Date(p.next)-new Date(q.next));
+      const note=!a?"Not set up yet":late?"No word since "+nlTime(lv.find(staleJob).t):lateA?"No word since "+nlTime(a.t):a.state==="problem"?(a.note||""):nd?nd+(nd===1?" job is":" jobs are")+" waiting on you":wk?(wk.title||"")+" · "+ago(wk.start||wk.t):a.state==="working"?(a.note||""):sch.length?"Next: "+sch[0].name+", "+nlTime(sch[0].next):(a.note||"No jobs right now");
+      const n=node("a:"+id,nm,k,note,null,lv.length>0||tr.some(t=>t.state==="waiting"),k==="waiting"?"watching":null);n.li.className="ag"+(target===id?" sel":"");n.b.onclick=()=>{open["a:"+id]=!n.ex;setTarget(!n.ex?id:null);drawTree();};
+      if(n.ex){const g=el("ul");lv.forEach(j=>g.appendChild(jobNode(j)));tr.forEach(t=>g.appendChild(trigNode(t)));
+        if(sch.length){const s=node("s:"+id,"Runs by itself",sch.some(x=>x.last==="failed")?"problem":"ready",sch.length+(sch.length===1?" scheduled job":" scheduled jobs"),null,false,sch.some(x=>x.last==="failed")?"problem":"on schedule");
+          if(s.ex){const q=el("ul");sch.forEach(x=>{const li=el("li");const y=el("div","stp");y.appendChild(el("span",null,x.name));y.appendChild(stat(x.last==="failed"?"problem":"idle",x.last==="failed"?"last run failed":"next "+nlTime(x.next)));li.appendChild(y);q.appendChild(li);});s.li.appendChild(q);}g.appendChild(s.li);}
+        if(dn.length){const s=node("d:"+id,"Finished",dn[0].state==="failed"?"problem":"done","Last "+dn.length,null,false,"latest "+(WORD[dn[0].state]||""));if(s.ex){const q=el("ul");dn.forEach(j=>q.appendChild(jobNode(j)));s.li.appendChild(q);}g.appendChild(s.li);}
+        if(!g.childNodes.length){const li=el("li");li.appendChild(el("div","stp muted",a?"Nothing here yet. Type a job below and it goes to this agent.":"This agent hasn't been set up yet."));g.appendChild(li);}
+        n.li.appendChild(g);}
+      u.appendChild(n.li);});
+    root.li.appendChild(u);}
+  if(fk&&inTree){const n=[...T.querySelectorAll(isD?"[data-draft]":"[data-key]")].find(x=>(isD?x.dataset.draft:x.dataset.key)===fk);if(n){n.focus({preventScroll:true});if(isD)try{n.setSelectionRange(pos,pos);}catch(e){}}}
+}
+function redraw(){renderFeed(FEED);drawTree();}
+async function sendFrom(node,text,btn){
+  if(!comments){say("sys","Sending to Claude isn't available here.");return false;}
+  if(btn)btn.disabled=true;
+  try{const anchor=await comments.anchorFor(node);await comments.sendToClaude({anchor,text});
+    say("sys","Sent. Watch it in the Agents tree.");return true;}
+  catch(e){const code=e&&e.code;
+    say("sys",code==="consent_required"?"Not sent: allow this page to comment as you, then try again.":code==="claude_unavailable"?"Not sent: Claude's session isn't reachable right now.":"Not sent ("+(code||"error")+").");
+    if(btn)btn.disabled=false;return false;}
+}
+
+// Ask (sample)
+let sample=null,busy=false;
+$("ask").onclick=async()=>{
+  const q=$("q").value.trim();if(!q||busy)return;
+  if(!sample){say("sys","Quick answers aren't available in this view.");return;}
+  if(!SNAP){say("sys","Data hasn't loaded yet.");return;}
+  busy=true;$("ask").disabled=true;say("me",q);$("q").value="";const a=say("ai","Thinking…");
+  const data=JSON.stringify(SNAP);
+  const prompt="You answer Eddie Sheerr's questions on his Sheerr Weather control room page (Newfoundland and Labrador weather business). Use ONLY the snapshot data below (built "+(SNAP.built_nl||"")+", NL time). Answer in plain, short language (Eddie is not a developer). Times are Newfoundland time. If the answer isn't in the data, say so and suggest he press 'Send job to Claude'. You cannot take actions; never claim to have done anything. Write Grand Falls-Windsor in full.\n\nSNAPSHOT JSON:\n"+data+"\n\nQUESTION: "+q;
+  try{const r=await sample(prompt,{cache:false,onText:({text})=>{a.textContent=text;log.scrollTop=log.scrollHeight;}});a.textContent=r.text||"(no answer)";}
+  catch(e){a.textContent=(e&&e.code==="rate_limited")?"Too many questions at once; try again in a minute.":"Couldn't answer ("+((e&&e.code)||"error")+").";}
+  busy=false;$("ask").disabled=false;
+};
+async function openBox(node){
+  if(!comments||!comments.openComposer){say("sys","Claude's comment box isn't available in this view.");return;}
+  try{const r=await comments.openComposer({element:node});
+    if(!r||!r.opened)say("sys","Couldn't open the comment box. Click on the page once, then try again.");}
+  catch(e){say("sys","Couldn't open the comment box ("+((e&&e.code)||"error")+").");}
+}
+$("send").onclick=async()=>{const t=$("q").value.trim();if(!t){say("sys","Type the job in the box first, then press Send job.");$("q").focus();return;}
+  if(!dbx){say("sys","The page hasn't finished loading. Try again in a moment.");return;}
+  $("send").disabled=true;const id="j"+Date.now().toString(36),ts=Math.floor(nowS()),to=target;
+  try{await dbx.doc("jobs/"+id).set({title:t.length>70?t.slice(0,67)+"…":t,request:t,agent:"",picked:to||"",state:"new",now:to?"Going to "+AGN[to]:"The dispatcher is choosing an agent",t:ts,created:ts,by:"page"});}
+  catch(e){say("sys","Not sent ("+((e&&e.code)||"error")+"). Your job is still in the box.");$("send").disabled=false;return;}
+  if(await sendFrom($("jobspot"),"JOB "+id+(to?" for "+to:"")+": "+t)){$("q").value="";setTarget(null);showTab("ag");}
+  else{try{await dbx.doc("jobs/"+id).delete();}catch(e){}}
+  $("send").disabled=canSend!=="available";};
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("ask").click();}});
+
+let lastSend="off";
+async function checkSend(){
+  if(!comments){$("sendHint").textContent="Sending jobs isn't available in this view; Ask still works.";return;}
+  try{canSend=await comments.canSendToClaude();}catch(e){canSend="off";}
+  $("send").disabled=canSend!=="available";
+  $("sendHint").textContent=canSend==="available"?"Ask = quick answer from this page. Send job = an agent does it. Anything public still waits for your Approve.":
+    canSend==="no_session"?"Claude's session isn't connected right now; Ask still works.":"Sending jobs isn't available here; Ask still works.";
+  if(canSend!==lastSend){lastSend=canSend;redraw();}
+}
+
+// boot capabilities
+(async()=>{
+  const timer=setTimeout(()=>{if(!SNAP)$("asof").textContent="Still waiting for data…";},10000);
+  const db=await claude.use("db");
+  if(!db){clearTimeout(timer);$("asof").textContent="Sign in to see the data";return;}
+  db.doc("snap/current").onSnapshot(snap=>{clearTimeout(timer);if(snap.exists){const d=snap.data();if(d&&d.data)render(d.data);}else if(!snap.metadata||!snap.metadata.fromCache){$("asof").textContent="No snapshot yet";}},
+    err=>{clearTimeout(timer);$("asof").textContent="Couldn't load data";});
+  db.collection("feed").orderBy("t","desc").limit(15).onSnapshot(q=>{renderFeed(q.docs);drawTree();},()=>{});
+  dbx=db;const got={};const bad=()=>{if(!treeOk)$("needs").textContent="Couldn't load the agents. Reload the page to try again.";};
+  const rows=q=>q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
+  const ok=k=>{got[k]=1;treeOk=!!(got.a&&got.j);drawTree();};
+  db.collection("agents").onSnapshot(q=>{AGENTS={};rows(q).forEach(a=>{AGENTS[a.id]=a;});ok("a");},bad);
+  db.collection("jobs").orderBy("t","desc").limit(60).onSnapshot(q=>{JOBS=rows(q);ok("j");},bad);
+  db.collection("triggers").orderBy("t","desc").limit(20).onSnapshot(q=>{TRIGS=rows(q);ok("t");},()=>{});
+  setInterval(()=>drawTree(),60000);
+})();
+(async()=>{sample=await claude.use("sample");if(!sample){$("ask").disabled=true;}})();
+(async()=>{comments=await claude.use("comments");checkSend();setInterval(checkSend,60000);})();
+})();
+</script>
+</body>
+</html>

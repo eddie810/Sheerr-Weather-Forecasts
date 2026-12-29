@@ -212,6 +212,6 @@ snap = {'built': int(time.time()), 'built_nl': now.strftime('%a %b %-d, %-I:%M %
         'storm': safe(storm), 'alerts': safe(alerts), 'schools': safe(schools), 'posts': safe(posts), 'facebook': safe(facebook),
         'youtube': safe(youtube), 'stats': safe(stats), 'tv': safe(tv), 'ads': safe(ads)}
 if len(sys.argv) > 2 and os.path.exists(sys.argv[2]):
-    snap['tasks'] = {'ok': True, 'list': [next_run(t) for t in json.load(open(sys.argv[2]))]}
+    snap['tasks'] = {'ok': True, 'list': [next_run(t) for t in json.load(open(sys.argv[2])) if t.get('cron') or t['next'] > time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())]}
 json.dump(snap, open(sys.argv[1], 'w'), ensure_ascii=False)
 print(json.dumps({k: (v.get('ok') if isinstance(v, dict) else v) for k, v in snap.items()}), os.path.getsize(sys.argv[1]), 'bytes')
