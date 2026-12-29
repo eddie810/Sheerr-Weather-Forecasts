@@ -200,13 +200,13 @@ textarea{flex:1;min-height:42px;max-height:120px;resize:none;font:inherit;paddin
     <div class="log" id="log" aria-live="polite"></div>
     <div class="to" id="to"><span>To: <b id="toName">the dispatcher picks the agent</b></span><button type="button" id="toClear" hidden>Let the dispatcher pick</button></div>
     <div class="row" id="jobspot">
-      <textarea id="q" rows="1" placeholder="Type a job or a question…"></textarea>
+      <textarea id="q" rows="1" placeholder="What do you want done?"></textarea>
       <div class="btns">
-        <button class="btn dark" id="ask" type="button">Ask</button>
         <button class="btn go" id="send" type="button" disabled>Send job</button>
+        <button class="btn" id="ask" type="button">Just a question</button>
       </div>
     </div>
-    <div class="hint" id="sendHint">Ask = quick answer from this page. Send job = an agent does it. Anything public still waits for your Approve.</div>
+    <div class="hint" id="sendHint">Press Enter or Send job and an agent does it. Anything public waits for your Approve. “Just a question” only gives a quick answer.</div>
   </div>
 </div>
 
@@ -505,11 +505,13 @@ function drawTree(){
   if(fk&&inTree){const n=[...T.querySelectorAll(isD?"[data-draft]":"[data-key]")].find(x=>(isD?x.dataset.draft:x.dataset.key)===fk);if(n){n.focus({preventScroll:true});if(isD)try{n.setSelectionRange(pos,pos);}catch(e){}}}
 }
 function redraw(){renderFeed(FEED);drawTree();}
+function toast(t){let n=$("toast");if(!n){n=el("div");n.id="toast";n.setAttribute("role","status");n.style.cssText="position:fixed;top:14px;left:50%;transform:translateX(-50%);max-width:90vw;padding:10px 16px;border-radius:10px;background:#10222B;color:#fff;font-weight:600;z-index:99;pointer-events:none;border:1px solid #4E656F";document.body.appendChild(n);}
+  n.textContent=t;n.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{n.hidden=true;},4000);}
 async function sendFrom(node,text,btn){
   if(!comments){say("sys","Sending to Claude isn't available here.");return false;}
   if(btn)btn.disabled=true;
   try{const anchor=await comments.anchorFor(node);await comments.sendToClaude({anchor,text});
-    say("sys","Sent. Watch it in the Agents tree.");return true;}
+    toast("Sent. Watch it in the Agents tree.");return true;}
   catch(e){const code=e&&e.code;
     say("sys",code==="consent_required"?"Not sent: allow this page to comment as you, then try again.":code==="claude_unavailable"?"Not sent: Claude's session isn't reachable right now.":"Not sent ("+(code||"error")+").");
     if(btn)btn.disabled=false;return false;}
@@ -523,9 +525,10 @@ $("ask").onclick=async()=>{
   if(!SNAP){say("sys","Data hasn't loaded yet.");return;}
   busy=true;$("ask").disabled=true;say("me",q);$("q").value="";const a=say("ai","Thinking…");
   const data=JSON.stringify(SNAP);
-  const prompt="You answer Eddie Sheerr's questions on his Sheerr Weather control room page (Newfoundland and Labrador weather business). Use ONLY the snapshot data below (built "+(SNAP.built_nl||"")+", NL time). Answer in plain, short language (Eddie is not a developer). Times are Newfoundland time. If the answer isn't in the data, say so and suggest he press 'Send job to Claude'. You cannot take actions; never claim to have done anything. Write Grand Falls-Windsor in full.\n\nSNAPSHOT JSON:\n"+data+"\n\nQUESTION: "+q;
+  const prompt="You answer Eddie Sheerr's questions on his Sheerr Weather control room page (Newfoundland and Labrador weather business). Use ONLY the snapshot data below (built "+(SNAP.built_nl||"")+", NL time). Answer in plain, short language (Eddie is not a developer). Times are Newfoundland time. If the answer isn't in the data, say so and say an agent can do it if he presses the 'Send this to an agent' button below. You cannot take actions; never claim to have done anything. Write Grand Falls-Windsor in full.\n\nSNAPSHOT JSON:\n"+data+"\n\nQUESTION: "+q;
   try{const r=await sample(prompt,{cache:false,onText:({text})=>{a.textContent=text;log.scrollTop=log.scrollHeight;}});a.textContent=r.text||"(no answer)";}
   catch(e){a.textContent=(e&&e.code==="rate_limited")?"Too many questions at once; try again in a minute.":"Couldn't answer ("+((e&&e.code)||"error")+").";}
+  if(canSend==="available"){const b=el("button","btn go","Send this to an agent");b.type="button";b.style.alignSelf="flex-start";b.onclick=async()=>{b.disabled=true;if(await sendJob(q))b.remove();else b.disabled=false;};log.appendChild(b);log.scrollTop=log.scrollHeight;}
   busy=false;$("ask").disabled=false;
 };
 async function openBox(node){
@@ -534,22 +537,24 @@ async function openBox(node){
     if(!r||!r.opened)say("sys","Couldn't open the comment box. Click on the page once, then try again.");}
   catch(e){say("sys","Couldn't open the comment box ("+((e&&e.code)||"error")+").");}
 }
-$("send").onclick=async()=>{const t=$("q").value.trim();if(!t){say("sys","Type the job in the box first, then press Send job.");$("q").focus();return;}
-  if(!dbx){say("sys","The page hasn't finished loading. Try again in a moment.");return;}
-  $("send").disabled=true;const id="j"+Date.now().toString(36),ts=Math.floor(nowS()),to=target;
-  try{await dbx.doc("jobs/"+id).set({title:t.length>70?t.slice(0,67)+"…":t,request:t,agent:"",picked:to||"",state:"new",now:to?"Going to "+AGN[to]:"The dispatcher is choosing an agent",t:ts,created:ts,by:"page"});}
-  catch(e){say("sys","Not sent ("+((e&&e.code)||"error")+"). Your job is still in the box.");$("send").disabled=false;return;}
-  if(await sendFrom($("jobspot"),"JOB "+id+(to?" for "+to:"")+": "+t)){$("q").value="";setTarget(null);showTab("ag");}
-  else{try{await dbx.doc("jobs/"+id).delete();}catch(e){}}
-  $("send").disabled=canSend!=="available";};
-$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("ask").click();}});
+async function sendJob(t){
+  if(!dbx){say("sys","The page hasn't finished loading. Try again in a moment.");return false;}
+  $("send").disabled=true;let done=false;const id="j"+Date.now().toString(36),ts=Math.floor(nowS()),to=target;
+  try{await dbx.doc("jobs/"+id).set({title:t.length>70?t.slice(0,67)+"…":t,request:t,agent:"",picked:to||"",state:"new",now:to?"Going to "+AGN[to]:"The dispatcher is choosing an agent",t:ts,created:ts,by:"page"});
+    done=await sendFrom($("jobspot"),"JOB "+id+(to?" for "+to:"")+": "+t);
+    if(done){setTarget(null);showTab("ag");$("chat").classList.remove("open");const n=document.querySelector('[data-key="j:'+id+'"]');if(n)n.scrollIntoView({block:"center"});}
+    else await dbx.doc("jobs/"+id).delete().catch(()=>{});}
+  catch(e){say("sys","Not sent ("+((e&&e.code)||"error")+"). Try again.");}
+  $("send").disabled=canSend!=="available";return done;}
+$("send").onclick=async()=>{const t=$("q").value.trim();if(!t){say("sys","Type the job in the box first.");$("q").focus();return;}if(await sendJob(t))$("q").value="";};
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();if($("send").disabled)say("sys",canSend==="available"?"Still sending the last one…":"Jobs can't be sent right now. Your text is still in the box.");else $("send").click();}});
 
 let lastSend="off";
 async function checkSend(){
   if(!comments){$("sendHint").textContent="Sending jobs isn't available in this view; Ask still works.";return;}
   try{canSend=await comments.canSendToClaude();}catch(e){canSend="off";}
   $("send").disabled=canSend!=="available";
-  $("sendHint").textContent=canSend==="available"?"Ask = quick answer from this page. Send job = an agent does it. Anything public still waits for your Approve.":
+  $("sendHint").textContent=canSend==="available"?"Press Enter or Send job and an agent does it. Anything public waits for your Approve. “Just a question” only gives a quick answer.":
     canSend==="no_session"?"Claude's session isn't connected right now; Ask still works.":"Sending jobs isn't available here; Ask still works.";
   if(canSend!==lastSend){lastSend=canSend;redraw();}
 }
