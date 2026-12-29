@@ -18,3 +18,4 @@ venv/
 _site/
 weekly/week.html
 weekly/shot.js
+.agent-reports/

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the records the Control Room tree shows, the same way for every agent (shapes: docs/agents/README.md).
-Writes one JSON file per record into ~/agent-reports and prints the db_write_files entry to send
+Writes one JSON file per record into .agent-reports/ (not committed) and prints the db_write_files entry to send
 (op merge; add ifVersion from db_get when the record already exists).
 
   agent_report.py agent alerts --state working|idle|problem --note "..."
@@ -9,7 +9,7 @@ Writes one JSON file per record into ~/agent-reports and prints the db_write_fil
   agent_report.py trigger t123 --state done --result "Posted at 8:10 AM"
 --step repeats; a step already sent keeps its place and only its state changes."""
 import argparse, json, os, re, time
-D = os.path.expanduser('~/agent-reports')
+D = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.agent-reports')
 JOB = 'new queued working needs question done failed stopped'.split()
 STEP = 'next working done failed'.split()
 OK = {'agent': 'ready working idle problem'.split(), 'job': JOB, 'trigger': 'waiting done cancelled expired failed'.split()}
