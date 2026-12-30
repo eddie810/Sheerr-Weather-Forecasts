@@ -133,7 +133,7 @@ https), links [{label,url}], t unix seconds, and for anything going to Facebook 
 "CHANGE card <id> (...): ..." back here: only then do the public action. Data: doc `snap/current` {data: snapshot} built by
 `tools/control_room_snapshot.py`; scheduled task "Sheerr Control Room data refresh" (trig_01KWahfGptkPhvfMjCFy1qe5, hourly at :23) runs
 `tools/control_room_refresh.sh` (task list in `tools/control_room_tasks.json`) and writes it with db_write_files.
-**Agents tree (Dec 29, 2026, Eddie: several agents, a tree showing what each is doing):** the page opens on an Agents tab. Eddie types a job, the
+**Agents tree (Dec 29, 2026, Eddie: several agents, a tree showing what each is doing):** the page opens on a **Status** board (Dec 30, 2026; the tree is now its own tab). Eddie types a job, the
 dispatcher (THIS session) picks the agent and passes it on; each agent is its own chat (Forecast & Blog, Alerts & Social, 24-Hour Channel & Website =
 the background jobs session, Ads & Sponsors). Messages from the page and what to do with each: `docs/agents/dispatcher.md`; agents' rules, session IDs and
 record shapes: `docs/agents/README.md`. Agents only prepare; public actions happen here on Eddie's own Approve. Db collections `agents`, `jobs`, `triggers`;

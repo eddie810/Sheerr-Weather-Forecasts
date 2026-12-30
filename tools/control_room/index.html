@@ -96,6 +96,42 @@ ul.list .m{color:var(--ink2);font-size:13px}
 .det .fc{border:0;padding:0}.det .fc.pending{border-left:0}
 .to{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);margin-bottom:6px}.to b{color:var(--ink)}.to button{font:inherit;background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;padding:4px}
 @media (max-width:760px){.tree ul{margin-left:9px;padding-left:15px}.tree ul>li::before,.tree ul>li::after{left:-15px}.tree ul>li::after{width:13px}.nd .nt{flex-basis:100%;padding-left:21px}.nd .nm{max-width:calc(100% - 24px)}}
+/* status board */
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.ct{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border-top:6px solid #8b98a3}
+.ct b{display:block;font:600 34px/1 "Inter Tight",Inter,sans-serif}.ct span{font-weight:600;font-size:14px}
+.ct.y{border-top-color:var(--yel)}.ct.y.has{background:var(--yel);color:#2a2100;border-color:var(--yel)}.ct.g{border-top-color:var(--grn)}.ct.r.has{background:var(--red);color:#fff;border-color:var(--red)}.ct.b{border-top-color:var(--blue)}
+.ct:focus-visible,.at:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.sec{margin:0 0 22px;scroll-margin-top:60px}.sec>h2{font-size:19px;margin:0 0 8px}
+.none{color:var(--ink2);background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:12px 14px}
+.jc{background:var(--panel);border:1px solid var(--line);border-left:8px solid #8b98a3;border-radius:10px;padding:14px 16px;margin-bottom:10px;overflow-wrap:anywhere}
+.jc.needs{border-left-color:var(--yel)}.jc.working{border-left-color:var(--grn)}.jc.problem{border-left-color:var(--red)}
+.jc h3{margin:4px 0 2px;font-size:19px;line-height:1.25}.jc .who{font-size:13px;color:var(--ink2)}.jc>p{margin:4px 0 0;white-space:pre-wrap}
+.jc .fc{border:0;padding:0;margin-top:8px}.jc .fc.pending{border-left:0}
+.jc details{margin-top:8px}.jc details>.det{border:0;padding:8px 0 0;margin:0}summary{cursor:pointer;color:var(--blue);font-size:14px;padding:6px 0}
+.pill{display:inline-block;border-radius:5px;padding:3px 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:var(--chip);color:var(--ink);white-space:nowrap}
+.pill.needs{background:var(--yel);color:#2a2100}.pill.working{background:#157a41;color:#fff}.pill.problem{background:var(--red);color:#fff}
+.bar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;margin:10px 0 4px;max-width:520px}.bar i{display:block;height:100%;background:var(--grn)}
+.ats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.at{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.at b{display:block;font:600 16px/1.25 "Inter Tight",Inter,sans-serif;margin:6px 0 3px}.at .s{font-size:13px;color:var(--ink2);display:block}
+.at[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.rows{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 14px}
+.rw{display:grid;grid-template-columns:112px 1fr auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline;overflow-wrap:anywhere}.rw:first-child{border-top:0}
+.rw .w{color:var(--ink2);font-size:13px}.rw .n{font-weight:600}.rw .x{display:block;font-weight:400;font-size:14px;color:var(--ink2)}.rw .bad{color:var(--red)}
+.rw .lk>div{display:inline-block;margin-right:14px;font-weight:400;font-size:14px}
+.jc .fc img{max-height:300px;width:auto}
+.jc .fbp img{max-height:none;width:100%}
+.more{background:none;border:0;font:inherit;color:var(--blue);text-decoration:underline;padding:10px 0;cursor:pointer}
+.okd{font-size:14px;margin:10px 0 0}
+.storm{padding:10px 18px}.storm .state{font-size:24px}.num b{font-size:24px}
+.at,.ct{align-self:stretch;display:flex;flex-direction:column;align-items:flex-start}
+@media (max-width:1000px){.ats{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.count{gap:6px;margin-bottom:14px}.ct{padding:8px 8px 9px}.ct b{font-size:26px}.ct span{font-size:12px;line-height:1.2;display:block}
+.rw{grid-template-columns:1fr auto}.rw .n{grid-column:1/-1;grid-row:2}
+.storm #stChips{display:none}.storm .nums{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px!important}.storm .num small{font-size:10px;letter-spacing:0;display:block;line-height:1.2}.storm .state{font-size:20px!important}.storm .num b{font-size:20px!important}
+header h1{font-size:15px;white-space:nowrap;letter-spacing:.02em}header small{font-size:11px;line-height:1.25}
+.dock .hint.fine,.dock .to.auto{display:none}}
 /* chat dock */
 main{padding-bottom:170px}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
@@ -135,7 +171,7 @@ textarea{flex:1;min-height:42px;max-height:120px;resize:none;font:inherit;paddin
 .fbcm{margin:0 12px 12px;background:#f0f2f5;border-radius:14px;padding:8px 12px;font-size:14px;white-space:pre-wrap}
 .fc p.note{font-size:14px;color:var(--ink2)}
 .chg{margin-top:8px}.chg[hidden]{display:none}.chg textarea{width:100%;min-height:70px;resize:vertical}
-@media (max-width:760px){.storm{grid-template-columns:1fr;gap:10px}.storm .state{font-size:28px}.storm .nums{gap:14px;flex-wrap:wrap}.num b{font-size:24px}main{padding:10px 12px 170px}header{padding:10px 12px}header h1{font-size:16px}.row{flex-wrap:wrap}.row .btns{width:100%}.row .btn{flex:1}}
+@media (max-width:760px){.storm{grid-template-columns:1fr;gap:10px}.storm .state{font-size:28px}.storm .nums{gap:14px;flex-wrap:wrap}.num b{font-size:24px}main{padding:10px 12px 170px}header{padding:10px 12px}.row{flex-wrap:wrap}.row .btns{width:100%}.row .btn{flex:1}}
 .tag.bad{background:#fde2e1;color:#9b1c1c}.tag.warn{background:#fff3c4;color:#7a5a00}li.rg{font-weight:700;margin-top:8px;border:0;color:#4E656F;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
 </style>
 </head>
@@ -159,16 +195,20 @@ textarea{flex:1;min-height:42px;max-height:120px;resize:none;font:inherit;paddin
   </section>
 
   <nav class="tabs" role="tablist" id="tabs">
-    <button class="tab" role="tab" data-pane="ag" aria-selected="true">Agents<span class="badge" id="agBadge" hidden>0</span></button>
+    <button class="tab" role="tab" data-pane="ag" aria-selected="true">Status<span class="badge" id="agBadge" hidden>0</span></button>
     <button class="tab" role="tab" data-pane="over">Overview</button>
     <button class="tab" role="tab" data-pane="al">Warnings<span class="badge" id="alBadge" hidden>0</span></button>
     <button class="tab" role="tab" data-pane="sr">Schools &amp; roads</button>
     <button class="tab" role="tab" data-pane="ps">Posts &amp; social</button>
     <button class="tab" role="tab" data-pane="ads">Ads</button>
     <button class="tab" role="tab" data-pane="tvj">TV &amp; jobs</button>
+    <button class="tab" role="tab" data-pane="tr">Agent tree</button>
     <button class="tab" role="tab" data-pane="act">Activity<span class="badge" id="pendBadge" hidden>0</span></button>
   </nav>
   <section class="pane" id="p-ag">
+    <div id="board"><div class="none">Loading…</div></div>
+  </section>
+  <section class="pane" id="p-tr" hidden>
     <div class="ntop" id="needs" role="status">Loading the agents…</div>
     <ul class="tree" id="tree"></ul>
   </section>
@@ -198,7 +238,7 @@ textarea{flex:1;min-height:42px;max-height:120px;resize:none;font:inherit;paddin
   <div class="in">
     <div class="logbar"><span>Chat</span><button type="button" id="hideLog">Hide</button></div>
     <div class="log" id="log" aria-live="polite"></div>
-    <div class="to" id="to"><span>To: <b id="toName">the dispatcher picks the agent</b></span><button type="button" id="toClear" hidden>Let the dispatcher pick</button></div>
+    <div class="to auto" id="to"><span>To: <b id="toName">the dispatcher picks the agent</b></span><button type="button" id="toClear" hidden>Let the dispatcher pick</button></div>
     <div class="row" id="jobspot">
       <textarea id="q" rows="1" placeholder="What do you want done?"></textarea>
       <div class="btns">
@@ -278,14 +318,14 @@ function renderTiles(s){const T=clear($("tiles"));
 
 function render(s){
   SNAP=s;drawTree();
-  $("asof").textContent="Updated "+(s.built_nl||nlTime(s.built));
+  $("asof").textContent="Weather, roads and ads as of "+(s.built_nl||nlTime(s.built));
   // storm
   const st=s.storm||{};
   const box=$("storm");box.classList.toggle("on",!!st.on);
   const ss=$("stState");clear(ss);ss.appendChild(el("span",null,"Storm Mode"+(st.mode&&st.mode!=="auto"?" ("+st.mode+")":"")));
   ss.appendChild(document.createTextNode(st.ok===false?"Unknown":(st.on?"On · "+(st.colour||""):"Off")));
   const ch=clear($("stChips"));
-  (st.alerts||[]).forEach(a=>{const c=el("button","chip "+(["yellow","orange","red"].includes(a.colour)?a.colour:""),a.name+(a.areas?" · "+a.areas+" areas":""));c.type="button";c.title="See the warning";c.onclick=()=>showTab("al");ch.appendChild(c);});
+  (st.alerts||[]).forEach(a=>{const c=el("button","chip "+(["yellow","orange","red"].includes(a.colour)?a.colour:""),a.name+(a.areas?" · "+a.areas+(a.areas===1?" area":" areas"):""));c.type="button";c.title="See the warning";c.onclick=()=>showTab("al");ch.appendChild(c);});
   if(!(st.alerts||[]).length)ch.appendChild(el("span","chip","No watches or warnings"));
   const sc=s.schools||{};
   const cnt=t=>((sc.groups||[]).filter(g=>g.type===t).reduce((a,g)=>a+(g.count||0),0));
@@ -373,12 +413,12 @@ function say(cls,text){$("chat").classList.add("open");const m=el("div","msg "+c
 // feed cards
 let comments=null,canSend="off";
 const drafts={},sent={};
-function buildCard(id,c,pre){
+function buildCard(id,c,pre,bare){
   const status=["pending","done","failed","info"].includes(c.status)?c.status:"info";
   const card=el("div","fc "+status);card.id=(pre||"")+"card-"+String(id).replace(/[^A-Za-z0-9_-]/g,"");card.dataset.card=id;
   const top=el("div");top.appendChild(el("span","tag "+(status==="pending"?"draft":""),status==="pending"?"needs your OK":status));
-  top.appendChild(el("span","hint","  "+nlTime(c.t)));card.appendChild(top);
-  card.appendChild(el("h3",null,c.title||"Update"));
+  top.appendChild(el("span","hint","  "+nlTime(c.t)));
+  if(!bare){card.appendChild(top);card.appendChild(el("h3",null,c.title||"Update"));}
   const img=safeUrl(c.img);
   if(c.fb&&typeof c.fb==="object"){
     card.appendChild(el("div","lbl","How the post will look"));
@@ -391,12 +431,15 @@ function buildCard(id,c,pre){
     card.appendChild(fb);
     if(c.text){card.appendChild(el("div","lbl","Claude's notes (not posted)"));card.appendChild(el("p","note",c.text));}
   }else{
-    if(c.text)card.appendChild(el("p",null,c.text));
+    if(c.text){const t=String(c.text),cut=t.indexOf("\n\n");
+      if(t.length>260&&cut>0&&cut<260){card.appendChild(el("p",null,t.slice(0,cut)));const d=el("details");d.open=!!open["n:"+id];const sm=el("summary",null,"Read all the notes");sm.onclick=()=>{open["n:"+id]=!d.open;};d.appendChild(sm);d.appendChild(el("p",null,t.slice(cut+2)));card.appendChild(d);}
+      else card.appendChild(el("p",null,t));}
     if(img){const im=el("img");im.src=img;im.alt=c.title||"preview";im.loading="lazy";card.appendChild(im);}
   }
   addLinks(card,c.links);
   if(status==="pending"){
     if(sent[id]===c.t){card.appendChild(el("p","note","Sent. Waiting for the dispatcher."));return card;}
+    if(c.ok)card.appendChild(el("p","okd","If you approve: "+c.ok));
     const b=el("div","btns");
     const ok=el("button","btn go","Approve");ok.type="button";
     const ch=el("button","btn","Change it…");ch.type="button";
@@ -418,6 +461,64 @@ function renderFeed(docs){
   FEED=docs;const fd=clear($("feed"));const pend=docs.filter(d=>(d.data()||{}).status==="pending").length;const bg=$("pendBadge");bg.hidden=!pend;bg.textContent=String(pend);
   if(!docs.length){fd.appendChild(el("div","muted","Nothing yet. Finished jobs and things to approve show up here."));return;}
   docs.forEach(snap=>fd.appendChild(buildCard(snap.id,snap.data()||{})));
+}
+
+// status board
+let allDone=false,allNext=false;
+const jobState=j=>staleJob(j)?"problem":jobNeeds(j)?"needs":j.state;
+function drawBoard(){
+  if(!treeOk)return;const B=$("board"),f=document.activeElement,fk=f&&B.contains(f)&&f.dataset?(f.dataset.draft||f.dataset.key):null,isD=!!(fk&&f.dataset.draft),pos=isD?f.selectionStart:0;clear(B);
+  const live=JOBS.filter(j=>LIVE.includes(j.state)),need=live.filter(jobNeeds),stuck=live.filter(j=>!jobNeeds(j)&&staleJob(j));
+  const probs=stuck.concat(JOBS.filter(j=>j.state==="failed"&&nowS()-(j.t||0)<86400));
+  const work=live.filter(j=>!jobNeeds(j)&&!staleJob(j));
+  const cards=FEED.filter(d=>d.data().status==="pending"&&!JOBS.some(j=>j.card===d.id));
+  const tasks=(SNAP&&SNAP.tasks&&SNAP.tasks.list)||[];const badT=tasks.filter(x=>x.last==="failed");
+  const next=tasks.filter(x=>x.next&&new Date(x.next)>new Date()).sort((a,b)=>new Date(a.next)-new Date(b.next));
+  const watch=TRIGS.filter(t=>t.state==="waiting"&&!(t.expires&&nowS()>t.expires));
+  const day=t=>new Date(t*1000).toLocaleDateString("en-CA",{timeZone:"America/St_Johns"});
+  const done=JOBS.filter(j=>j.state==="done"||j.state==="stopped").sort((a,b)=>(b.end||b.t||0)-(a.end||a.t||0));
+  const today=done.filter(j=>day(j.end||j.t||0)===day(nowS()));
+  const nN=need.length+cards.length,nP=probs.length+badT.length;
+  const c=el("div","count");const cnt=(n,word,cls,sec)=>{const b=el("button","ct "+cls+(n?" has":""));b.type="button";b.dataset.key="c:"+sec;b.appendChild(el("b",null,n));b.appendChild(el("span",null,word));b.onclick=()=>{const x=$(sec);if(x)x.scrollIntoView({behavior:"smooth",block:"start"});};c.appendChild(b);};
+  cnt(nN,nN===1?"Needs you":"Need you","y","sNeed");cnt(work.length,"Working now","g","sWork");cnt(nP,nP===1?"Problem":"Problems","r","sProb");cnt(today.length,"Done today","b","sDone");B.appendChild(c);
+  const sec=(id,title)=>{const x=el("section","sec");x.id=id;x.appendChild(el("h2",null,title));B.appendChild(x);return x;};
+  const more=j=>{const d=el("details");d.open=!!open["b:"+j.id];const sm=el("summary",null,"Details, stop or move");sm.onclick=()=>{open["b:"+j.id]=!d.open;};d.appendChild(sm);const n=jobDetail(j,true);n.classList.add("det");d.appendChild(n);return d;};
+  const box=(j,k,word)=>{const x=el("div","jc "+k);x.appendChild(el("span","pill "+k,word));x.appendChild(el("span","who","  "+(j.agent?AGN[j.agent]||"":"Choosing an agent")));x.appendChild(el("h3",null,j.title||j.request||"Job"));return x;};
+  const sNeed=sec("sNeed","Needs you");
+  need.forEach(j=>{const cd=j.card&&FEED.find(d=>d.id===j.card);const x=box(j,"needs",j.state==="question"?"Question for you":"Needs your OK");
+    if(j.state==="question")x.appendChild(jobDetail(j,false));
+    else if(cd&&cd.data().status==="pending")x.appendChild(buildCard(cd.id,cd.data(),"b",true));
+    else{x.appendChild(el("p",null,j.now||j.result||""));addLinks(x,j.links);}
+    if(j.state!=="question")x.appendChild(more(j));sNeed.appendChild(x);});
+  cards.forEach(d=>{const x=el("div","jc needs");x.appendChild(el("span","pill needs","Needs your OK"));x.appendChild(el("h3",null,d.data().title||"Update"));x.appendChild(buildCard(d.id,d.data(),"b",true));sNeed.appendChild(x);});
+  if(!nN)sNeed.appendChild(el("div","none","Nothing is waiting on you."));
+  if(nP){const s=sec("sProb","Problems");probs.forEach(j=>{const x=box(j,"problem",j.state==="failed"?"Didn’t work":"May be stuck");x.appendChild(el("p",null,j.state==="failed"?(j.result||j.now||"No reason given."):"No word since "+nlTime(j.t)+(j.now?"\nLast step: "+j.now:"")));if(j.state!=="failed")x.appendChild(more(j));s.appendChild(x);});
+    badT.forEach(t=>{const x=el("div","jc problem");x.appendChild(el("span","pill problem","Last run failed"));x.appendChild(el("h3",null,t.name));if(t.next)x.appendChild(el("p",null,"Tries again "+nlTime(t.next)));s.appendChild(x);});}
+  const sW=sec("sWork","Working now");
+  work.forEach(j=>{const run=j.state==="working";const x=box(j,run?"working":"idle",run?"Working":j.state==="queued"?"In line":"Just sent");
+    x.appendChild(el("p",null,run?(j.now||"Working on it"):j.state==="queued"?"Waiting for the agent to finish another job.":(j.now||"")));
+    const st=Array.isArray(j.steps)?j.steps:[];if(st.length){const d=st.filter(s=>s.state==="done").length;const b=el("div","bar"),i=el("i");i.style.width=Math.round(d/st.length*100)+"%";b.appendChild(i);x.appendChild(b);x.appendChild(el("div","who",d+" of "+st.length+" steps done"));}
+    const w=[];if(run&&j.start)w.push("Started "+nlTime(j.start));w.push("last update "+ago(j.t||0)+(nowS()-(j.t||0)<60?"":" ago"));x.appendChild(el("div","who",w.join(" · ")));x.appendChild(more(j));sW.appendChild(x);});
+  if(!work.length)sW.appendChild(el("div","none","No jobs running. Type one in the box below to start it."));
+  const sA=sec("sAg","Your agents");const g=el("div","ats");
+  AG.forEach(([id,nm])=>{const a=AGENTS[id]||{},js=live.filter(j=>j.agent===id);const st=js.some(staleJob)||a.state==="problem"||a.state==="working"&&nowS()-(a.t||0)>STALE;const wk=js.find(j=>j.state==="working"),nd=js.filter(jobNeeds);
+    const k=st?"problem":wk||a.state==="working"?"working":nd.length?"needs":"idle";const b=el("button","at");b.type="button";b.dataset.key="g:"+id;b.setAttribute("aria-pressed",String(target===id));
+    b.appendChild(el("span","pill "+k,{problem:"Problem",working:"Working",needs:"Waiting on you",idle:"Free"}[k]));b.appendChild(el("b",null,nm));
+    const nx=next.find(t=>t.agent===id),last=done.find(j=>j.agent===id);
+    b.appendChild(el("span","s",wk?wk.title:st||a.state==="working"?(a.note||"No word since "+nlTime(a.t)):nd.length?nd[0].title:last?"Last finished: "+last.title:"No jobs yet"));
+    if(nx)b.appendChild(el("span","s","Next: "+nlTime(nx.next)+", "+nx.name));
+    b.onclick=()=>{setTarget(target===id?null:id);drawBoard();if(target)$("q").focus();};g.appendChild(b);});
+  sA.appendChild(g);sA.appendChild(el("div","hint","Tap an agent to send the next job straight to it, or just type below and one is picked for you."));
+  const row=(R,w,n,x,tag,links,bad)=>{const d=el("div","rw");d.appendChild(el("span","w",w));const m=el("div","n",n);if(x)m.appendChild(el("span","x",x));if(bad)m.appendChild(el("span","x bad",bad));if(links&&links.length){const y=el("span","x lk");addLinks(y,links);m.appendChild(y);}d.appendChild(m);d.appendChild(el("span","w",tag||""));R.appendChild(d);};
+  const list=(s,key,label,full,cb)=>{if(!full)return;const b=el("button","more",label);b.type="button";b.dataset.key=key;b.onclick=cb;s.appendChild(b);};
+  const sC=sec("sNext","Coming up");const R=el("div","rows");watch.forEach(t=>row(R,"Watching",t.title||"Watch",(t.cond||"")+(t.now?" · "+t.now:""),AGN[t.agent]));
+  (allNext?next:next.slice(0,4)).forEach(t=>row(R,nlTime(t.next),t.name,"",AGN[t.agent]));if(R.childNodes.length)sC.appendChild(R);else sC.appendChild(el("div","none","Nothing scheduled."));
+  list(sC,"m:next",allNext?"Show fewer":"Show all "+next.length,next.length>4,()=>{allNext=!allNext;drawBoard();});
+  const sD=sec("sDone","Finished");const D=el("div","rows");const base=Math.max(3,Math.min(today.length,8));
+  (allDone?done:done.slice(0,base)).forEach(j=>{const left=(Array.isArray(j.steps)?j.steps:[]).filter(s=>s.state==="next"||s.state==="failed").map(s=>s.name);row(D,(j.state==="stopped"?"Stopped ":"✓ ")+nlTime(j.end||j.t),j.title||j.request||"Job",j.result&&j.result!==j.title?j.result:"",AGN[j.agent],j.links,left.length?"Not done: "+left.join("; "):"");});
+  if(done.length)sD.appendChild(D);else sD.appendChild(el("div","none","Nothing finished yet."));
+  list(sD,"m:done",allDone?"Show fewer":"Show all "+done.length,done.length>base,()=>{allDone=!allDone;drawBoard();});
+  if(fk){const n=[...B.querySelectorAll(isD?"[data-draft]":"[data-key]")].find(x=>(isD?x.dataset.draft:x.dataset.key)===fk);if(n){n.focus({preventScroll:true});if(isD)try{n.setSelectionRange(pos,pos);}catch(e){}}}
 }
 
 // agents tree
@@ -446,14 +547,19 @@ function jobNode(j){
   const n=node("j:"+j.id,j.title||j.request||"Job",late?"problem":k,note+(live&&!late&&j.start&&k==="working"?(note?" · ":"")+ago(j.start):""),j.where,k==="needs"||k==="question"||k==="failed"&&nowS()-(j.t||0)<86400);
   const steps=()=>{if(!(Array.isArray(j.steps)&&j.steps.length))return;const u=el("ul");j.steps.forEach(s=>{const li=el("li");const x=el("div","stp");x.appendChild(el("span",null,s.name||""));x.appendChild(stat(s.state||"next"));if(s.where)x.appendChild(el("span","wh","→ "+s.where));li.appendChild(x);u.appendChild(li);});n.li.appendChild(u);};
   if(!n.ex){if(live)steps();return n.li;}
-  const d=el("div","det");d.id="job-"+String(j.id).replace(/[^A-Za-z0-9_-]/g,"");
+  const d=jobDetail(j,false,cd?card:null);d.className="det";d.id="job-"+String(j.id).replace(/[^A-Za-z0-9_-]/g,"");
+  n.li.appendChild(d);
+  steps();
+  return n.li;}
+function jobDetail(j,showSteps,card){const d=el("div"),k=j.state||"new",live=LIVE.includes(k);
   if(j.request&&j.request!==j.title){d.appendChild(el("div","lbl","What was asked"));d.appendChild(el("p",null,j.request));}
   if(j.why&&j.agent){d.appendChild(el("div","lbl","Why this agent"));d.appendChild(el("p",null,j.why));}
   if(j.question&&k==="question"){d.appendChild(el("div","lbl","The dispatcher asks"));d.appendChild(el("p",null,j.question));
     const ta=el("textarea");ta.dataset.draft="q"+j.id;ta.setAttribute("aria-label","Your answer");ta.style.width="100%";ta.value=drafts["q"+j.id]||"";ta.oninput=()=>{drafts["q"+j.id]=ta.value;};d.appendChild(ta);
     const r=el("div","btns");r.appendChild(act("Send answer","go",async b=>{const t=ta.value.trim();if(!t){ta.focus();return;}if(await sendFrom(d,"ANSWER job "+j.id+": "+t,b)){delete drafts["q"+j.id];drawTree();}}));d.appendChild(r);}
   if(j.result){d.appendChild(el("div","lbl",k==="failed"?"What went wrong":"Result"));d.appendChild(el("p",null,j.result));}
-  if(cd)d.appendChild(buildCard(card.id,cd,"t"));
+  if(card)d.appendChild(buildCard(card.id,card.data(),"t"));
+  if(showSteps&&Array.isArray(j.steps))j.steps.forEach(s=>{const x=el("div","stp");x.appendChild(stat(s.state||"next"));x.appendChild(el("span",null,s.name||""));d.appendChild(x);});
   addLinks(d,j.links);
   if(live){const r=el("div","btns");
     if(j.stop)r.appendChild(el("span","note","Stop requested. It takes effect when the agent next checks in."));
@@ -461,9 +567,7 @@ function jobNode(j){
     const sel=el("select");sel.setAttribute("aria-label","Move this job to another agent");sel.appendChild(new Option("Move to…",""));AG.filter(a=>a[0]!==j.agent).forEach(a=>sel.appendChild(new Option(a[1],a[0])));sel.disabled=canSend!=="available";
     sel.onchange=()=>{const v=sel.value;if(v)sendFrom(d,"MOVE job "+j.id+" to "+v+" ("+(j.title||"")+")");sel.value="";};r.appendChild(sel);d.appendChild(r);}
   if(!d.childNodes.length)d.appendChild(el("p","muted","No details yet."));
-  n.li.appendChild(d);
-  steps();
-  return n.li;}
+  return d;}
 function trigNode(t){const ended=t.state!=="waiting"||t.expires&&nowS()>t.expires;const k=t.state==="waiting"&&ended?"expired":t.state;
   const n=node("t:"+t.id,t.title||"Watch",k,ended?nlTime(t.t):(t.cond||"")+(t.now?" · "+t.now:""),t.where,false,k==="waiting"?"waiting for its moment":null);
   if(!n.ex)return n.li;const d=el("div","det");d.id="trig-"+String(t.id).replace(/[^A-Za-z0-9_-]/g,"");
@@ -471,11 +575,11 @@ function trigNode(t){const ended=t.state!=="waiting"||t.expires&&nowS()>t.expire
   p("You approved",t.words?"“"+t.words+"”":"");p("What happens",t.action);p("Runs once. Expires",t.expires?nlTime(t.expires):"");p("Result",t.result);addLinks(d,t.links);
   if(!ended){const r=el("div","btns");r.appendChild(act("Cancel this","",async b=>{b.disabled=true;try{await dbx.doc("triggers/"+t.id).update({state:"cancelled",t:Math.floor(nowS())});}catch(e){say("sys","Couldn't cancel it ("+((e&&e.code)||"error")+"). Try again.");b.disabled=false;return;}sendFrom(d,"CANCEL trigger "+t.id+" ("+(t.title||"")+")");}));d.appendChild(r);}
   n.li.appendChild(d);return n.li;}
-function setTarget(a){target=a;$("toName").textContent=a?AGN[a]:"the dispatcher picks the agent";$("toClear").hidden=!a;}
+function setTarget(a){target=a;$("toName").textContent=a?AGN[a]:"the dispatcher picks the agent";$("toClear").hidden=!a;$("to").classList.toggle("auto",!a);}
 $("toClear").onclick=()=>{setTarget(null);drawTree();};
 const jobNeeds=j=>{if(!LIVE.includes(j.state))return false;if(j.state==="needs"||j.state==="question")return true;const c=j.card&&FEED.find(d=>d.id===j.card);return !!c&&c.data().status==="pending";};
 function drawTree(){
-  if(!treeOk)return;const f=document.activeElement;const fk=f&&f.dataset&&(f.dataset.key||f.dataset.draft),isD=f&&f.dataset&&f.dataset.draft,pos=isD?f.selectionStart:0,inTree=f&&$("tree").contains(f);
+  drawBoard();if(!treeOk)return;const f=document.activeElement;const fk=f&&f.dataset&&(f.dataset.key||f.dataset.draft),isD=f&&f.dataset&&f.dataset.draft,pos=isD?f.selectionStart:0,inTree=f&&$("tree").contains(f);
   const T=clear($("tree"));const need=JOBS.filter(jobNeeds);const cards=FEED.filter(d=>d.data().status==="pending"&&!JOBS.some(j=>j.card===d.id));
   const tot=need.length+cards.length;const bg=$("agBadge");bg.hidden=!tot;bg.textContent=String(tot);
   const nb=clear($("needs"));
@@ -511,7 +615,7 @@ async function sendFrom(node,text,btn){
   if(!comments){say("sys","Sending to Claude isn't available here.");return false;}
   if(btn)btn.disabled=true;
   try{const anchor=await comments.anchorFor(node);await comments.sendToClaude({anchor,text});
-    toast("Sent. Watch it in the Agents tree.");return true;}
+    toast("Sent. Watch it on the Status page.");return true;}
   catch(e){const code=e&&e.code;
     say("sys",code==="consent_required"?"Not sent: allow this page to comment as you, then try again.":code==="claude_unavailable"?"Not sent: Claude's session isn't reachable right now.":"Not sent ("+(code||"error")+").");
     if(btn)btn.disabled=false;return false;}
@@ -542,7 +646,7 @@ async function sendJob(t){
   $("send").disabled=true;let done=false;const id="j"+Date.now().toString(36),ts=Math.floor(nowS()),to=target;
   try{await dbx.doc("jobs/"+id).set({title:t.length>70?t.slice(0,67)+"…":t,request:t,agent:"",picked:to||"",state:"new",now:to?"Going to "+AGN[to]:"The dispatcher is choosing an agent",t:ts,created:ts,by:"page"});
     done=await sendFrom($("jobspot"),"JOB "+id+(to?" for "+to:"")+": "+t);
-    if(done){setTarget(null);showTab("ag");$("chat").classList.remove("open");const n=document.querySelector('[data-key="j:'+id+'"]');if(n)n.scrollIntoView({block:"center"});}
+    if(done){setTarget(null);showTab("ag");$("chat").classList.remove("open");const n=$("sWork");if(n)n.scrollIntoView({block:"start"});}
     else await dbx.doc("jobs/"+id).delete().catch(()=>{});}
   catch(e){say("sys","Not sent ("+((e&&e.code)||"error")+"). Try again.");}
   $("send").disabled=canSend!=="available";return done;}
@@ -556,6 +660,7 @@ async function checkSend(){
   $("send").disabled=canSend!=="available";
   $("sendHint").textContent=canSend==="available"?"Press Enter or Send job and an agent does it. Anything public waits for your Approve. “Just a question” only gives a quick answer.":
     canSend==="no_session"?"Claude's session isn't connected right now; Ask still works.":"Sending jobs isn't available here; Ask still works.";
+  $("sendHint").classList.toggle("fine",canSend==="available");
   if(canSend!==lastSend){lastSend=canSend;redraw();}
 }
 
@@ -567,7 +672,7 @@ async function checkSend(){
   db.doc("snap/current").onSnapshot(snap=>{clearTimeout(timer);if(snap.exists){const d=snap.data();if(d&&d.data)render(d.data);}else if(!snap.metadata||!snap.metadata.fromCache){$("asof").textContent="No snapshot yet";}},
     err=>{clearTimeout(timer);$("asof").textContent="Couldn't load data";});
   db.collection("feed").orderBy("t","desc").limit(15).onSnapshot(q=>{renderFeed(q.docs);drawTree();},()=>{});
-  dbx=db;const got={};const bad=()=>{if(!treeOk)$("needs").textContent="Couldn't load the agents. Reload the page to try again.";};
+  dbx=db;const got={};const bad=()=>{if(!treeOk)$("needs").textContent=$("board").textContent="Couldn't load the status. Reload the page to try again.";};
   const rows=q=>q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
   const ok=k=>{got[k]=1;treeOk=!!(got.a&&got.j);drawTree();};
   db.collection("agents").onSnapshot(q=>{AGENTS={};rows(q).forEach(a=>{AGENTS[a.id]=a;});ok("a");},bad);

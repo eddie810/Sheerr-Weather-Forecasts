@@ -14,6 +14,13 @@ session) gives it to an agent; the agent reports back and the tree updates live.
 
 Each agent is its own cloud chat in Auto mode (Eddie, Dec 29, 2026: the point is to keep them separate).
 
+The page opens on **Status** (Eddie, Dec 30, 2026: it was hard to see what's going on): four counts (needs you, working now,
+problems, done today), then those jobs as cards with a progress bar, the four agents, what's coming up, and what finished.
+The old tree is its own tab. It is drawn only from the records below, so keep them right: a short plain `title`, `now` as one
+sentence, real `steps`, and `result` when done. A step left `next` on a finished job shows in red as "Not done". Put the main
+point of a card in the first line of `text` (the rest folds away), and say what approving does in `ok`, e.g. "The post is
+published on the website."
+
 ## Rules for every agent
 
 1. Read the website repo's CLAUDE.md first (and the graphics repo's for graphics). It holds Eddie's rules; they all apply.
@@ -34,7 +41,7 @@ and send the printed entry with `db_write_files` (`merge`, `ifVersion`). On a ve
 - **When a job starts:** `job <id> --state working --now "..."` with the steps you expect, and `agent <key> --state working`.
 - **At each step, and at least every 10 minutes:** update it. After 20 minutes of silence the page shows "No word since".
 - **At each update read the job first: if `stop` is true, stop**, set state `stopped`, say what was and wasn't done.
-- **Needs Eddie's OK:** add a card in `feed` {title, status `pending`, text, t, `img`, `links`, and `fb` {page, when,
+- **Needs Eddie's OK:** add a card in `feed` {title, status `pending`, text, ok, t, `img`, `links`, and `fb` {page, when,
   caption, img, comment} for social posts}, then `job <id> --state needs --card <card id>`. Pictures: `upload_asset`, use its
   `/_blob/` address. Social cards show exactly what will post; your notes go in `text`.
 - **Finished:** `--state done --result "one or two plain sentences"` and links. **Failed:** `--state failed`, what went
