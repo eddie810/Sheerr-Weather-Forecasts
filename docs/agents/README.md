@@ -57,4 +57,5 @@ approval's comment thread once it's handled. Never leave a handled card on `pend
 
 **Pictures (Eddie, Dec 30, 2026: finished images must be easy to get):** every finished picture goes on its `feed` card as an uploaded asset
 (`img`, or `imgs` for several; plus `full` = the full-size file when `img` is a smaller copy). The Status page shows them all under
-"Pictures", where he can open and save them. Pictures given only as an https link don't show there. Give the card a clear title: it becomes the file name.
+"Pictures", where he can open and save them. Pictures given only as an https link don't show there. Give the card a clear title: it becomes the file name. When a picture is replaced or was only a
+test, set `old: true` on its card so it leaves "Pictures".

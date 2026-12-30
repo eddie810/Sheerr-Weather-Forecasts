@@ -523,7 +523,7 @@ function drawBoard(){
     if(j.state!=="question")x.appendChild(more(j));sNeed.appendChild(x);});
   cards.forEach(d=>{const x=el("div","jc needs");x.appendChild(el("span","pill needs","Needs your OK"));x.appendChild(el("h3",null,d.data().title||"Update"));x.appendChild(buildCard(d.id,d.data(),"b",true));sNeed.appendChild(x);});
   if(!nN)sNeed.appendChild(el("div","none","Nothing is waiting on you."));
-  const pics=FEED.filter(d=>d.data().status!=="pending").flatMap(d=>picsOf(d.data())).filter(p=>p.u.startsWith("/_blob/"));
+  const pics=FEED.filter(d=>d.data().status!=="pending"&&!d.data().old).flatMap(d=>picsOf(d.data())).filter(p=>p.u.startsWith("/_blob/"));
   if(pics.length){const s=sec("sPics","Pictures"),g=el("div","pics");s.appendChild(el("div","hint","Tap one to open it full size and save it."));
     const show=allPics?pics:pics.slice(0,6);show.forEach((p,i)=>{const b=el("button","pic");b.type="button";b.dataset.key="p:"+p.u;const im=el("img");im.src=p.u;im.alt="";im.loading="lazy";b.appendChild(im);b.appendChild(el("b",null,p.title));b.appendChild(el("span",null,nlTime(p.t)));b.onclick=()=>view(pics,i);g.appendChild(b);});
     s.appendChild(g);if(pics.length>6){const b=el("button","more",allPics?"Show fewer":"Show all "+pics.length);b.type="button";b.dataset.key="m:pics";b.onclick=()=>{allPics=!allPics;drawBoard();};s.appendChild(b);}}
