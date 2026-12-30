@@ -9,7 +9,6 @@
  {"name": "Viewer content check (hourly)", "cron": "28 * * * *", "agent": "alerts", "id": "trig_01W8CC5vSLBe6DU2ZSVGRSDS", "last": "ok"},
  {"name": "Technical briefing + blog draft (GitHub)", "cron": "20 5 * * *", "tz": "America/St_Johns", "agent": "forecast", "id": "trig_01LWbzUX6qrjLe9EvwsDSUp1", "last": "ok"},
  {"name": "Daily ad sheet check", "cron": "4 8 * * *", "tz": "America/St_Johns", "agent": "ads", "id": "trig_01GLzsSfiTL52foXApGZGYSy", "last": "ok"},
- {"name": "Medicuro slot 2 + HPSL radar back on", "next": "2026-12-30T03:30:00Z", "last": "waiting", "agent": "ads", "id": "trig_013AnwWpyAR25zc4E4kwoh46"},
  {"name": "HPSL website to 50%", "next": "2027-01-04T03:31:00Z", "last": "waiting", "agent": "ads", "id": "trig_011iCZu6LvAXW3W9NMzj3m4V"},
  {"name": "NLC End Impaired back to slot 1", "next": "2027-01-12T03:31:00Z", "last": "waiting", "agent": "ads", "id": "trig_01Fqbcr3JWiMTuk52ohWNKWS"},
  {"name": "HPSL website back to 100%", "next": "2027-04-04T02:35:00Z", "last": "waiting", "agent": "ads", "id": "trig_01DKNzmm4wn3LvZZZNnX3oPS"}
