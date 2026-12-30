@@ -50,3 +50,7 @@ and send the printed entry with `db_write_files` (`merge`, `ifVersion`). On a ve
 Records: `agents/<key>` {state, note, t} · `jobs/<id>` {title, request, agent, picked, why, state, now, steps[{name, state,
 where}], where, start, end, t, result, question, stop, card, links} · `triggers/<id>` {title, agent, cond, now, words, action,
 where, expires, state, result, t}. Job states: new, queued, working, needs, question, done, failed, stopped.
+
+**Card status (Eddie, Dec 30, 2026):** once Eddie approves a card it must leave the Status page and show only in Activity. The page sets
+`approved` on his click; the dispatcher then sets `scheduled` (waiting for its time), `done` (it's out) or `failed`, and resolves the
+approval's comment thread once it's handled. Never leave a handled card on `pending`.

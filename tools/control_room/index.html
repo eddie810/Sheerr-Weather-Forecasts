@@ -155,7 +155,7 @@ textarea{flex:1;min-height:42px;max-height:120px;resize:none;font:inherit;paddin
 .hint{font-size:12px;color:var(--ink2);margin-top:5px}
 .feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,560px));gap:12px}
 .fc{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel)}
-.fc.pending{border-left:6px solid var(--yel)}.fc.done{border-left:6px solid var(--grn)}.fc.failed{border-left:6px solid var(--red)}
+.fc.pending{border-left:6px solid var(--yel)}.fc.done{border-left:6px solid var(--grn)}.fc.approved,.fc.scheduled{border-left:6px solid var(--blue)}.fc.failed{border-left:6px solid var(--red)}
 .fc h3{margin:0 0 4px;font-size:15px}
 .fc img{max-width:100%;border-radius:6px;margin-top:8px;display:block}
 .fc p{margin:6px 0;white-space:pre-wrap}
@@ -414,9 +414,9 @@ function say(cls,text){$("chat").classList.add("open");const m=el("div","msg "+c
 let comments=null,canSend="off";
 const drafts={},sent={};
 function buildCard(id,c,pre,bare){
-  const status=["pending","done","failed","info"].includes(c.status)?c.status:"info";
+  const status=["pending","approved","scheduled","done","failed","info"].includes(c.status)?c.status:"info";
   const card=el("div","fc "+status);card.id=(pre||"")+"card-"+String(id).replace(/[^A-Za-z0-9_-]/g,"");card.dataset.card=id;
-  const top=el("div");top.appendChild(el("span","tag "+(status==="pending"?"draft":""),status==="pending"?"needs your OK":status));
+  const top=el("div");top.appendChild(el("span","tag "+(status==="pending"?"draft":""),status==="pending"?"needs your OK":status==="approved"?"you approved this":status));
   top.appendChild(el("span","hint","  "+nlTime(c.t)));
   if(!bare){card.appendChild(top);card.appendChild(el("h3",null,c.title||"Update"));}
   const img=safeUrl(c.img);
@@ -443,7 +443,7 @@ function buildCard(id,c,pre,bare){
     const b=el("div","btns");
     const ok=el("button","btn go","Approve");ok.type="button";
     const ch=el("button","btn","Change it…");ch.type="button";
-    ok.onclick=async()=>{if(await sendFrom(card,"APPROVE card "+id+" ("+(c.title||"")+")",ok)){sent[id]=c.t;redraw();}};
+    ok.onclick=async()=>{if(await sendFrom(card,"APPROVE card "+id+" ("+(c.title||"")+")",ok)){sent[id]=c.t;if(dbx)dbx.doc("feed/"+id).update({status:"approved"}).catch(()=>{});toast("Approved. It moved to Activity.");redraw();}};
     const box=()=>{if(card.querySelector(".chbox"))return;const bx=el("div","chbox");const ta=el("textarea");ta.rows=3;ta.placeholder="What should change? (e.g. new caption wording)";ta.setAttribute("aria-label","What should change");ta.style.width="100%";ta.dataset.draft=id;ta.value=drafts[id]||"";
       ta.oninput=()=>{drafts[id]=ta.value;};
       const sb=el("button","btn go","Send change");sb.type="button";const cx=el("button","btn","Cancel");cx.type="button";
@@ -458,7 +458,7 @@ function buildCard(id,c,pre,bare){
 function addLinks(node,links){(Array.isArray(links)?links:[]).forEach(l=>{const u=safeUrl(l&&l.url);if(u){const d=el("div");d.appendChild(link(l.label||u,u));node.appendChild(d);}});}
 let FEED=[];
 function renderFeed(docs){
-  FEED=docs;const fd=clear($("feed"));const pend=docs.filter(d=>(d.data()||{}).status==="pending").length;const bg=$("pendBadge");bg.hidden=!pend;bg.textContent=String(pend);
+  FEED=docs;const fd=clear($("feed"));const pend=docs.filter(d=>(d.data()||{}).status==="pending"&&sent[d.id]!==d.data().t).length;const bg=$("pendBadge");bg.hidden=!pend;bg.textContent=String(pend);
   if(!docs.length){fd.appendChild(el("div","muted","Nothing yet. Finished jobs and things to approve show up here."));return;}
   docs.forEach(snap=>fd.appendChild(buildCard(snap.id,snap.data()||{})));
 }
@@ -471,7 +471,7 @@ function drawBoard(){
   const live=JOBS.filter(j=>LIVE.includes(j.state)),need=live.filter(jobNeeds),stuck=live.filter(j=>!jobNeeds(j)&&staleJob(j));
   const probs=stuck.concat(JOBS.filter(j=>j.state==="failed"&&nowS()-(j.t||0)<86400));
   const work=live.filter(j=>!jobNeeds(j)&&!staleJob(j));
-  const cards=FEED.filter(d=>d.data().status==="pending"&&!JOBS.some(j=>j.card===d.id));
+  const cards=FEED.filter(d=>d.data().status==="pending"&&!cardOk(d.id)&&!JOBS.some(j=>j.card===d.id));
   const tasks=(SNAP&&SNAP.tasks&&SNAP.tasks.list)||[];const badT=tasks.filter(x=>x.last==="failed");
   const next=tasks.filter(x=>x.next&&new Date(x.next)>new Date()).sort((a,b)=>new Date(a.next)-new Date(b.next));
   const watch=TRIGS.filter(t=>t.state==="waiting"&&!(t.expires&&nowS()>t.expires));
@@ -495,8 +495,8 @@ function drawBoard(){
   if(nP){const s=sec("sProb","Problems");probs.forEach(j=>{const x=box(j,"problem",j.state==="failed"?"Didn’t work":"May be stuck");x.appendChild(el("p",null,j.state==="failed"?(j.result||j.now||"No reason given."):"No word since "+nlTime(j.t)+(j.now?"\nLast step: "+j.now:"")));if(j.state!=="failed")x.appendChild(more(j));s.appendChild(x);});
     badT.forEach(t=>{const x=el("div","jc problem");x.appendChild(el("span","pill problem","Last run failed"));x.appendChild(el("h3",null,t.name));if(t.next)x.appendChild(el("p",null,"Tries again "+nlTime(t.next)));s.appendChild(x);});}
   const sW=sec("sWork","Working now");
-  work.forEach(j=>{const run=j.state==="working";const x=box(j,run?"working":"idle",run?"Working":j.state==="queued"?"In line":"Just sent");
-    x.appendChild(el("p",null,run?(j.now||"Working on it"):j.state==="queued"?"Waiting for the agent to finish another job.":(j.now||"")));
+  work.forEach(j=>{const run=j.state==="working",apd=j.state==="needs";const x=box(j,run||apd?"working":"idle",run?"Working":j.state==="queued"?"In line":j.state==="needs"?"You approved it":"Just sent");
+    x.appendChild(el("p",null,run?(j.now||"Working on it"):j.state==="queued"?"Waiting for the agent to finish another job.":apd?"Being carried out now. The full card is in Activity.":(j.now||"")));
     const st=Array.isArray(j.steps)?j.steps:[];if(st.length){const d=st.filter(s=>s.state==="done").length;const b=el("div","bar"),i=el("i");i.style.width=Math.round(d/st.length*100)+"%";b.appendChild(i);x.appendChild(b);x.appendChild(el("div","who",d+" of "+st.length+" steps done"));}
     const w=[];if(run&&j.start)w.push("Started "+nlTime(j.start));w.push("last update "+ago(j.t||0)+(nowS()-(j.t||0)<60?"":" ago"));x.appendChild(el("div","who",w.join(" · ")));x.appendChild(more(j));sW.appendChild(x);});
   if(!work.length)sW.appendChild(el("div","none","No jobs running. Type one in the box below to start it."));
@@ -577,10 +577,11 @@ function trigNode(t){const ended=t.state!=="waiting"||t.expires&&nowS()>t.expire
   n.li.appendChild(d);return n.li;}
 function setTarget(a){target=a;$("toName").textContent=a?AGN[a]:"the dispatcher picks the agent";$("toClear").hidden=!a;$("to").classList.toggle("auto",!a);}
 $("toClear").onclick=()=>{setTarget(null);drawTree();};
-const jobNeeds=j=>{if(!LIVE.includes(j.state))return false;if(j.state==="needs"||j.state==="question")return true;const c=j.card&&FEED.find(d=>d.id===j.card);return !!c&&c.data().status==="pending";};
+const cardOk=id=>{const c=id&&FEED.find(d=>d.id===id);const v=c&&c.data();return !!v&&(sent[id]===v.t||["approved","scheduled","done"].includes(v.status));};
+const jobNeeds=j=>{if(!LIVE.includes(j.state))return false;if(j.state==="needs"&&cardOk(j.card))return false;if(j.state==="needs"||j.state==="question")return true;const c=j.card&&FEED.find(d=>d.id===j.card);return !!c&&c.data().status==="pending";};
 function drawTree(){
   drawBoard();if(!treeOk)return;const f=document.activeElement;const fk=f&&f.dataset&&(f.dataset.key||f.dataset.draft),isD=f&&f.dataset&&f.dataset.draft,pos=isD?f.selectionStart:0,inTree=f&&$("tree").contains(f);
-  const T=clear($("tree"));const need=JOBS.filter(jobNeeds);const cards=FEED.filter(d=>d.data().status==="pending"&&!JOBS.some(j=>j.card===d.id));
+  const T=clear($("tree"));const need=JOBS.filter(jobNeeds);const cards=FEED.filter(d=>d.data().status==="pending"&&!cardOk(d.id)&&!JOBS.some(j=>j.card===d.id));
   const tot=need.length+cards.length;const bg=$("agBadge");bg.hidden=!tot;bg.textContent=String(tot);
   const nb=clear($("needs"));
   if(tot){nb.appendChild(document.createTextNode(tot===1?"1 thing needs you. ":tot+" things need you. "));const b=el("button",null,"Show me");b.type="button";b.onclick=()=>{if(!need.length){showTab("act");return;}need.forEach(j=>{open["j:"+j.id]=true;if(j.agent)open["a:"+j.agent]=true;});drawTree();const n=document.querySelector('[data-key="j:'+need[0].id+'"]');if(n){n.scrollIntoView({block:"center"});n.focus();}};nb.appendChild(b);}
