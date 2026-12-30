@@ -425,7 +425,7 @@ function buildCard(id,c,pre,bare){
     const fb=el("div","fbp");const hd=el("div","fbh");hd.appendChild(el("div","fba","ES"));
     const who=el("div");who.appendChild(el("b",null,c.fb.page||"Meteorologist Eddie Sheerr"));who.appendChild(el("div","fbt",c.fb.when||"Just now · 🌎"));hd.appendChild(who);fb.appendChild(hd);
     if(c.fb.caption)fb.appendChild(el("div","fbc",c.fb.caption));
-    const fi=safeUrl(c.fb.img)||img;if(fi){const im=el("img");im.src=fi;im.alt="Post image";im.loading="lazy";fb.appendChild(im);}
+    const fis=(Array.isArray(c.fb.imgs)?c.fb.imgs:[c.fb.img||c.img]).map(safeUrl).filter(Boolean);fis.forEach((u,i)=>{const im=el("img");im.src=u;im.alt="Post image"+(fis.length>1?" "+(i+1)+" of "+fis.length:"");im.loading="lazy";if(i)im.style.marginTop="4px";fb.appendChild(im);});
     const bar=el("div","fbbar");["👍 Like","💬 Comment","↗ Share"].forEach(t=>bar.appendChild(el("span",null,t)));fb.appendChild(bar);
     if(c.fb.comment){const cm=el("div","fbcm");cm.appendChild(el("b",null,(c.fb.page||"Meteorologist Eddie Sheerr")+" "));cm.appendChild(document.createTextNode(c.fb.comment));fb.appendChild(cm);}
     card.appendChild(fb);

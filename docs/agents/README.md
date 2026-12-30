@@ -42,7 +42,7 @@ and send the printed entry with `db_write_files` (`merge`, `ifVersion`). On a ve
 - **At each step, and at least every 10 minutes:** update it. After 20 minutes of silence the page shows "No word since".
 - **At each update read the job first: if `stop` is true, stop**, set state `stopped`, say what was and wasn't done.
 - **Needs Eddie's OK:** add a card in `feed` {title, status `pending`, text, ok, t, `img`, `links`, and `fb` {page, when,
-  caption, img, comment} for social posts}, then `job <id> --state needs --card <card id>`. Pictures: `upload_asset`, use its
+  caption, img (or `imgs` for several pictures), comment} for social posts}, then `job <id> --state needs --card <card id>`. Pictures: `upload_asset`, use its
   `/_blob/` address. Social cards show exactly what will post; your notes go in `text`.
 - **Finished:** `--state done --result "one or two plain sentences"` and links. **Failed:** `--state failed`, what went
   wrong and what was left as it was. Then set the agent to `idle`.
