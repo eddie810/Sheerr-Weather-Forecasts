@@ -228,6 +228,7 @@ dialog.vw{border:0;padding:0;width:min(1100px,96vw);max-height:96vh;border-radiu
     <div class="card"><h2><span class="dot" id="dRoads"></span>Roads</h2><div id="roads" class="muted">Loading…</div></div>
   </section>
   <section class="pane grid" id="p-ps" hidden>
+    <div class="card"><h2><span class="dot" id="dSch"></span>Scheduled to post</h2><ul class="list" id="sch"></ul><div class="hint" id="schN" style="margin-top:8px"></div></div>
     <div class="card"><h2><span class="dot" id="dPosts"></span>Website posts</h2><ul class="list" id="posts"></ul></div>
     <div class="card"><h2><span class="dot" id="dFb"></span>Facebook</h2><ul class="list" id="fb"></ul></div>
     <div class="card"><h2><span class="dot" id="dYt"></span>YouTube</h2><ul class="list" id="yt"></ul></div>
@@ -326,7 +327,7 @@ function renderTiles(s){const T=clear($("tiles"));
 }
 
 function render(s){
-  SNAP=s;drawTree();
+  SNAP=s;drawTree();renderSched();
   $("asof").textContent="Weather, roads and ads as of "+(s.built_nl||nlTime(s.built));
   // storm
   const st=s.storm||{};
@@ -423,6 +424,17 @@ function say(cls,text){$("chat").classList.add("open");const m=el("div","msg "+c
 let VL=[],VI=0,saver=null;
 const vw=el("dialog","vw");vw.setAttribute("aria-label","Picture");document.body.appendChild(vw);
 if(window.claude&&claude.use)claude.use("downloads").then(d=>{saver=d;}).catch(()=>{});
+/* everything set to go out later: the hourly snapshot plus cards scheduled since then (card fields: at = unix time, post_id, where) */
+function renderSched(){
+  const L=clear($("sch")),x=(SNAP&&SNAP.scheduled)||{},m={};
+  (x.list||[]).forEach(o=>m[o.id]=o);
+  FEED.forEach(d=>{const c=d.data()||{},k=String(c.post_id||"");if(!k||!c.at)return;if(c.status==="scheduled"){if(!m[k])m[k]={id:k,where:c.where||"Facebook",at:c.at,text:(c.fb&&c.fb.caption)||c.title||""};}else delete m[k];});
+  const go=Object.values(m).filter(o=>o.at>nowS()).sort((a,b)=>a.at-b.at);
+  go.forEach(o=>{const li=el("li");li.appendChild(el("span","tag future",o.where));const t=String(o.text||"(no text)").split("\n")[0].slice(0,110);li.appendChild(safeUrl(o.url)?link(t,o.url):el("span","t",t));li.appendChild(el("span","m",new Date(o.at*1000).toLocaleString("en-CA",{timeZone:"America/St_Johns",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})));L.appendChild(li);});
+  if(!go.length&&SNAP)L.appendChild(el("li","none","Nothing is scheduled right now."));
+  const bad=x.ok?(x.missing||[]):["The scheduled list"];dot("dSch",!bad.length);
+  $("schN").textContent=SNAP?(bad.length?"Couldn't check: "+bad.join(", ")+" · ":"")+"Checked "+nlTime(SNAP.built)+" · Posts approved here show right away":"";
+}
 const picsOf=c=>{c=c||{};const f=c.fb&&typeof c.fb==="object"?c.fb:{};const L=(Array.isArray(c.imgs)?c.imgs:[]).concat(c.img||[],Array.isArray(f.imgs)?f.imgs:[],f.img||[]).map(safeUrl).filter(Boolean);
   return [...new Set(L)].map((u,i,a)=>({u,full:(!i&&safeUrl(c.full))||u,title:(c.title||"Picture")+(a.length>1?" ("+(i+1)+" of "+a.length+")":""),t:c.t}));};
 function drawView(){const p=VL[VI];if(!p)return;clear(vw);const top=el("div","top");top.appendChild(el("b",null,p.title));const msg=el("div","m");msg.setAttribute("role","status");
@@ -489,7 +501,7 @@ function buildCard(id,c,pre,bare){
 function addLinks(node,links){(Array.isArray(links)?links:[]).forEach(l=>{const u=safeUrl(l&&l.url);if(u){const d=el("div");d.appendChild(link(l.label||u,u));node.appendChild(d);}});}
 let FEED=[];
 function renderFeed(docs){
-  FEED=docs;const fd=clear($("feed"));const pend=docs.filter(d=>(d.data()||{}).status==="pending"&&sent[d.id]!==d.data().t).length;const bg=$("pendBadge");bg.hidden=!pend;bg.textContent=String(pend);
+  FEED=docs;renderSched();const fd=clear($("feed"));const pend=docs.filter(d=>(d.data()||{}).status==="pending"&&sent[d.id]!==d.data().t).length;const bg=$("pendBadge");bg.hidden=!pend;bg.textContent=String(pend);
   if(!docs.length){fd.appendChild(el("div","muted","Nothing yet. Finished jobs and things to approve show up here."));return;}
   docs.forEach(snap=>fd.appendChild(buildCard(snap.id,snap.data()||{})));
 }
@@ -714,7 +726,7 @@ async function checkSend(){
   db.collection("agents").onSnapshot(q=>{AGENTS={};rows(q).forEach(a=>{AGENTS[a.id]=a;});ok("a");},bad);
   db.collection("jobs").orderBy("t","desc").limit(60).onSnapshot(q=>{JOBS=rows(q);ok("j");},bad);
   db.collection("triggers").orderBy("t","desc").limit(20).onSnapshot(q=>{TRIGS=rows(q);ok("t");},()=>{});
-  setInterval(()=>drawTree(),60000);
+  setInterval(()=>{drawTree();renderSched();},60000);
 })();
 (async()=>{sample=await claude.use("sample");if(!sample){$("ask").disabled=true;}})();
 (async()=>{comments=await claude.use("comments");checkSend();setInterval(checkSend,60000);})();

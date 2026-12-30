@@ -59,3 +59,7 @@ approval's comment thread once it's handled. Never leave a handled card on `pend
 (`img`, or `imgs` for several; plus `full` = the full-size file when `img` is a smaller copy). The Status page shows them all under
 "Pictures", where he can open and save them. Pictures given only as an https link don't show there. Give the card a clear title: it becomes the file name. When a picture is replaced or was only a
 test, set `old: true` on its card so it leaves "Pictures".
+
+**Scheduled posts** ("Scheduled to post" on the Posts & social tab): the hourly snapshot reads Facebook, Buffer (X, Threads, Bluesky),
+YouTube and the website. So a new one shows right away, also put `at` (unix time), `post_id` (the platform's id) and `where` on its
+card when setting `scheduled`. A card with a `post_id` that is no longer `scheduled` hides that post from the list.

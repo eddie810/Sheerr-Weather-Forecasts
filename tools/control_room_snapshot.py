@@ -119,6 +119,47 @@ def youtube():
     return {'list': vids}
 
 
+def post_json(path, body):
+    req = urllib.request.Request(B + path, data=json.dumps(body).encode(),
+                                 headers={**AUTH, 'Content-Type': 'application/json', 'User-Agent': 'SheerrControlRoom/1'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+
+def scheduled():
+    """Everything set to go out later. One source failing is named in 'missing' and doesn't hide the others."""
+    out, missing = [], []
+    ts = lambda x: int(datetime.fromisoformat(x.replace('Z', '+00:00')).timestamp())
+    def fb():
+        for p in get('/sw-fb/v1/posts?scheduled=1&limit=30', auth=True):
+            out.append({'id': p['id'], 'where': 'Facebook', 'at': int(p['scheduled_publish_time']), 'text': (p.get('message') or '')[:220]})
+    def buffer():
+        q = '{posts(first:50,input:{organizationId:"67571d5b3546740eb2d16e38",filter:{status:[scheduled]}}){edges{node{id text dueAt channelService}}}}'
+        d = post_json('/sw-buffer/v1/graphql', {'query': q})
+        names = {'twitter': 'X', 'threads': 'Threads', 'bluesky': 'Bluesky'}
+        for e in d['data']['posts']['edges']:
+            v = e['node']
+            if v.get('dueAt'):
+                out.append({'id': v['id'], 'where': names.get(v['channelService'], v['channelService']), 'at': ts(v['dueAt']), 'text': (v.get('text') or '')[:220]})
+    def yt():
+        d = yt_api('search', {'part': 'id', 'forMine': 'true', 'type': 'video', 'order': 'date', 'maxResults': '15'})
+        ids = ','.join(i['id']['videoId'] for i in d.get('data', d)['items'])
+        d = yt_api('videos', {'part': 'status,snippet', 'id': ids})
+        for v in d.get('data', d)['items']:
+            if v['status'].get('publishAt') and v['status'].get('privacyStatus') == 'private':
+                out.append({'id': v['id'], 'where': 'YouTube', 'at': ts(v['status']['publishAt']), 'text': html.unescape(v['snippet']['title']), 'url': 'https://www.youtube.com/watch?v=' + v['id']})
+    def site():
+        for p in get('/wp/v2/posts?status=future&per_page=20&context=edit&_fields=id,date_gmt,title', auth=True):
+            out.append({'id': str(p['id']), 'where': 'Website', 'at': ts(p['date_gmt'] + 'Z'), 'text': html.unescape(p['title']['raw']), 'url': f"https://sheerrweather.ca/wp-admin/post.php?post={p['id']}&action=edit"})
+    for name, fn in (('Facebook', fb), ('X, Threads and Bluesky', buffer), ('YouTube', yt), ('Website', site)):
+        try:
+            fn()
+        except Exception as e:
+            missing.append(name)
+            print('scheduled:', name, type(e).__name__, str(e)[:120], file=sys.stderr)
+    return {'list': sorted((o for o in out if o['at'] > time.time()), key=lambda o: o['at']), 'missing': missing}
+
+
 def stats():
     d = get(f'/sw-stats/v1/day?date={(now.date() - timedelta(days=1)).isoformat()}', auth=True, timeout=90)
     return {k: d.get(k) for k in ('label', 'web', 'app', 'fb', 'ads', 'asof')}
@@ -209,7 +250,7 @@ def next_run(t):
 
 
 snap = {'built': int(time.time()), 'built_nl': now.strftime('%a %b %-d, %-I:%M %p'),
-        'storm': safe(storm), 'alerts': safe(alerts), 'schools': safe(schools), 'posts': safe(posts), 'facebook': safe(facebook),
+        'storm': safe(storm), 'alerts': safe(alerts), 'schools': safe(schools), 'posts': safe(posts), 'facebook': safe(facebook), 'scheduled': safe(scheduled),
         'youtube': safe(youtube), 'stats': safe(stats), 'tv': safe(tv), 'ads': safe(ads)}
 if len(sys.argv) > 2 and os.path.exists(sys.argv[2]):
     snap['tasks'] = {'ok': True, 'list': [next_run(t) for t in json.load(open(sys.argv[2])) if t.get('cron') or t['next'] > time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())]}
