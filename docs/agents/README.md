@@ -54,3 +54,7 @@ where, expires, state, result, t}. Job states: new, queued, working, needs, ques
 **Card status (Eddie, Dec 30, 2026):** once Eddie approves a card it must leave the Status page and show only in Activity. The page sets
 `approved` on his click; the dispatcher then sets `scheduled` (waiting for its time), `done` (it's out) or `failed`, and resolves the
 approval's comment thread once it's handled. Never leave a handled card on `pending`.
+
+**Pictures (Eddie, Dec 30, 2026: finished images must be easy to get):** every finished picture goes on its `feed` card as an uploaded asset
+(`img`, or `imgs` for several; plus `full` = the full-size file when `img` is a smaller copy). The Status page shows them all under
+"Pictures", where he can open and save them. Pictures given only as an https link don't show there. Give the card a clear title: it becomes the file name.

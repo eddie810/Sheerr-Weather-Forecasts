@@ -155,7 +155,16 @@ textarea{flex:1;min-height:42px;max-height:120px;resize:none;font:inherit;paddin
 .hint{font-size:12px;color:var(--ink2);margin-top:5px}
 .feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,560px));gap:12px}
 .fc{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel)}
-.fc.pending{border-left:6px solid var(--yel)}.fc.done{border-left:6px solid var(--grn)}.fc.approved,.fc.scheduled{border-left:6px solid var(--blue)}.fc.failed{border-left:6px solid var(--red)}
+.fc.pending{border-left:6px solid var(--yel)}.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pic{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.pic img{width:100%;height:170px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line);background:var(--line);display:block}
+.pic b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}.pic span{font-size:13px;opacity:.75}
+.zoom{cursor:zoom-in}
+dialog.vw{border:0;padding:0;width:min(1100px,96vw);max-height:96vh;border-radius:14px;background:#0f1b21;color:#fff;overflow:auto}dialog.vw::backdrop{background:rgba(0,0,0,.75)}
+.vw .top{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;background:#0f1b21}.vw .top b{flex:1 1 200px;min-width:0;font-size:16px;overflow-wrap:anywhere}
+.vw button{min-height:44px;padding:0 16px;border-radius:9px;border:1px solid #52666f;background:#1d2d35;color:#fff;font:600 15px inherit;font-family:inherit;cursor:pointer}.vw button.sv{background:#1C8CC4;border-color:#1C8CC4}
+.vw img{display:block;width:100%;height:auto}.vw .m{padding:0 14px 12px;font-size:14px}
+.fc.done{border-left:6px solid var(--grn)}.fc.approved,.fc.scheduled{border-left:6px solid var(--blue)}.fc.failed{border-left:6px solid var(--red)}
 .fc h3{margin:0 0 4px;font-size:15px}
 .fc img{max-width:100%;border-radius:6px;margin-top:8px;display:block}
 .fc p{margin:6px 0;white-space:pre-wrap}
@@ -410,6 +419,28 @@ function whoText(w){const seen={};(w||[]).forEach(x=>{seen[x.who]=Math.max(seen[
 const log=$("log");
 function say(cls,text){$("chat").classList.add("open");const m=el("div","msg "+cls,text);log.appendChild(m);log.scrollTop=log.scrollHeight;return m;}
 
+// pictures: open full size, save, step through
+let VL=[],VI=0,saver=null;
+const vw=el("dialog","vw");vw.setAttribute("aria-label","Picture");document.body.appendChild(vw);
+if(window.claude&&claude.use)claude.use("downloads").then(d=>{saver=d;}).catch(()=>{});
+const picsOf=c=>{c=c||{};const f=c.fb&&typeof c.fb==="object"?c.fb:{};const L=(Array.isArray(c.imgs)?c.imgs:[]).concat(c.img||[],Array.isArray(f.imgs)?f.imgs:[],f.img||[]).map(safeUrl).filter(Boolean);
+  return [...new Set(L)].map((u,i,a)=>({u,full:(!i&&safeUrl(c.full))||u,title:(c.title||"Picture")+(a.length>1?" ("+(i+1)+" of "+a.length+")":""),t:c.t}));};
+function drawView(){const p=VL[VI];if(!p)return;clear(vw);const top=el("div","top");top.appendChild(el("b",null,p.title));const msg=el("div","m");msg.setAttribute("role","status");
+  const btn=(w,cl,f)=>{const b=el("button",cl,w);b.type="button";b.onclick=f;top.appendChild(b);return b;};
+  if(VL.length>1){btn("Previous","",()=>step(-1));btn("Next","",()=>step(1));}
+  const sv=btn("Save picture","sv",async()=>{if(!saver){msg.textContent="Saving isn’t available here. Press and hold the picture, or right-click it, to save it.";return;}
+    sv.disabled=true;msg.textContent="Getting the picture…";
+    try{const r=await fetch(p.full);if(!r.ok)throw 0;const bl=await r.blob();const ext=bl.type==="image/png"?"png":bl.type==="image/webp"?"webp":"jpg";
+      await saver.save({filename:p.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)+"."+ext,data:bl});msg.textContent="Saved.";}
+    catch(e){msg.textContent=e&&e.code==="declined"?"":e&&e.code==="host_unavailable"?"This app can’t save files. Open the Control Room in a browser to save it.":"It wasn’t saved. Try again, or press and hold the picture (right-click on a computer) to save it.";}
+    sv.disabled=false;});
+  btn("Close","",()=>vw.close());vw.appendChild(top);vw.appendChild(msg);const im=el("img");im.src=p.full;im.alt=p.title;vw.appendChild(im);sv.focus({preventScroll:true});vw.scrollTop=0;}
+function step(n){VI=(VI+n+VL.length)%VL.length;drawView();}
+function view(list,i){VL=list;VI=i;if(!vw.open)vw.showModal();drawView();}
+vw.onkeydown=e=>{if(VL.length>1&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();step(e.key==="ArrowLeft"?-1:1);}};
+vw.onclick=e=>{if(e.target===vw)vw.close();};
+const zoomable=(im,c,i)=>{im.className="zoom";im.tabIndex=0;im.setAttribute("role","button");im.title="Open full size";const go=()=>view(picsOf(c),i);im.onclick=go;im.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}};};
+
 // feed cards
 let comments=null,canSend="off";
 const drafts={},sent={};
@@ -425,7 +456,7 @@ function buildCard(id,c,pre,bare){
     const fb=el("div","fbp");const hd=el("div","fbh");hd.appendChild(el("div","fba","ES"));
     const who=el("div");who.appendChild(el("b",null,c.fb.page||"Meteorologist Eddie Sheerr"));who.appendChild(el("div","fbt",c.fb.when||"Just now · 🌎"));hd.appendChild(who);fb.appendChild(hd);
     if(c.fb.caption)fb.appendChild(el("div","fbc",c.fb.caption));
-    const fis=(Array.isArray(c.fb.imgs)?c.fb.imgs:[c.fb.img||c.img]).map(safeUrl).filter(Boolean);fis.forEach((u,i)=>{const im=el("img");im.src=u;im.alt="Post image"+(fis.length>1?" "+(i+1)+" of "+fis.length:"");im.loading="lazy";if(i)im.style.marginTop="4px";fb.appendChild(im);});
+    const fis=(Array.isArray(c.fb.imgs)?c.fb.imgs:[c.fb.img||c.img]).map(safeUrl).filter(Boolean);fis.forEach((u,i)=>{const im=el("img");im.src=u;im.alt="Post image"+(fis.length>1?" "+(i+1)+" of "+fis.length:"");im.loading="lazy";if(i)im.style.marginTop="4px";const L=picsOf(c);zoomable(im,c,Math.max(0,L.findIndex(p=>p.u===u)));fb.appendChild(im);});
     const bar=el("div","fbbar");["👍 Like","💬 Comment","↗ Share"].forEach(t=>bar.appendChild(el("span",null,t)));fb.appendChild(bar);
     if(c.fb.comment){const cm=el("div","fbcm");cm.appendChild(el("b",null,(c.fb.page||"Meteorologist Eddie Sheerr")+" "));cm.appendChild(document.createTextNode(c.fb.comment));fb.appendChild(cm);}
     card.appendChild(fb);
@@ -434,7 +465,7 @@ function buildCard(id,c,pre,bare){
     if(c.text){const t=String(c.text),cut=t.indexOf("\n\n");
       if(t.length>260&&cut>0&&cut<260){card.appendChild(el("p",null,t.slice(0,cut)));const d=el("details");d.open=!!open["n:"+id];const sm=el("summary",null,"Read all the notes");sm.onclick=()=>{open["n:"+id]=!d.open;};d.appendChild(sm);d.appendChild(el("p",null,t.slice(cut+2)));card.appendChild(d);}
       else card.appendChild(el("p",null,t));}
-    if(img){const im=el("img");im.src=img;im.alt=c.title||"preview";im.loading="lazy";card.appendChild(im);}
+    if(img){const im=el("img");im.src=img;im.alt=c.title||"preview";im.loading="lazy";zoomable(im,c,Math.max(0,picsOf(c).findIndex(p=>p.u===img)));card.appendChild(im);}
   }
   addLinks(card,c.links);
   if(status==="pending"){
@@ -464,7 +495,7 @@ function renderFeed(docs){
 }
 
 // status board
-let allDone=false,allNext=false;
+let allDone=false,allNext=false,allPics=false;
 const jobState=j=>staleJob(j)?"problem":jobNeeds(j)?"needs":j.state;
 function drawBoard(){
   if(!treeOk)return;const B=$("board"),f=document.activeElement,fk=f&&B.contains(f)&&f.dataset?(f.dataset.draft||f.dataset.key):null,isD=!!(fk&&f.dataset.draft),pos=isD?f.selectionStart:0;clear(B);
@@ -492,6 +523,10 @@ function drawBoard(){
     if(j.state!=="question")x.appendChild(more(j));sNeed.appendChild(x);});
   cards.forEach(d=>{const x=el("div","jc needs");x.appendChild(el("span","pill needs","Needs your OK"));x.appendChild(el("h3",null,d.data().title||"Update"));x.appendChild(buildCard(d.id,d.data(),"b",true));sNeed.appendChild(x);});
   if(!nN)sNeed.appendChild(el("div","none","Nothing is waiting on you."));
+  const pics=FEED.filter(d=>d.data().status!=="pending").flatMap(d=>picsOf(d.data())).filter(p=>p.u.startsWith("/_blob/"));
+  if(pics.length){const s=sec("sPics","Pictures"),g=el("div","pics");s.appendChild(el("div","hint","Tap one to open it full size and save it."));
+    const show=allPics?pics:pics.slice(0,6);show.forEach((p,i)=>{const b=el("button","pic");b.type="button";b.dataset.key="p:"+p.u;const im=el("img");im.src=p.u;im.alt="";im.loading="lazy";b.appendChild(im);b.appendChild(el("b",null,p.title));b.appendChild(el("span",null,nlTime(p.t)));b.onclick=()=>view(pics,i);g.appendChild(b);});
+    s.appendChild(g);if(pics.length>6){const b=el("button","more",allPics?"Show fewer":"Show all "+pics.length);b.type="button";b.dataset.key="m:pics";b.onclick=()=>{allPics=!allPics;drawBoard();};s.appendChild(b);}}
   if(nP){const s=sec("sProb","Problems");probs.forEach(j=>{const x=box(j,"problem",j.state==="failed"?"Didn’t work":"May be stuck");x.appendChild(el("p",null,j.state==="failed"?(j.result||j.now||"No reason given."):"No word since "+nlTime(j.t)+(j.now?"\nLast step: "+j.now:"")));if(j.state!=="failed")x.appendChild(more(j));s.appendChild(x);});
     badT.forEach(t=>{const x=el("div","jc problem");x.appendChild(el("span","pill problem","Last run failed"));x.appendChild(el("h3",null,t.name));if(t.next)x.appendChild(el("p",null,"Tries again "+nlTime(t.next)));s.appendChild(x);});}
   const sW=sec("sWork","Working now");
@@ -672,7 +707,7 @@ async function checkSend(){
   if(!db){clearTimeout(timer);$("asof").textContent="Sign in to see the data";return;}
   db.doc("snap/current").onSnapshot(snap=>{clearTimeout(timer);if(snap.exists){const d=snap.data();if(d&&d.data)render(d.data);}else if(!snap.metadata||!snap.metadata.fromCache){$("asof").textContent="No snapshot yet";}},
     err=>{clearTimeout(timer);$("asof").textContent="Couldn't load data";});
-  db.collection("feed").orderBy("t","desc").limit(15).onSnapshot(q=>{renderFeed(q.docs);drawTree();},()=>{});
+  db.collection("feed").orderBy("t","desc").limit(30).onSnapshot(q=>{renderFeed(q.docs);drawTree();},()=>{});
   dbx=db;const got={};const bad=()=>{if(!treeOk)$("needs").textContent=$("board").textContent="Couldn't load the status. Reload the page to try again.";};
   const rows=q=>q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
   const ok=k=>{got[k]=1;treeOk=!!(got.a&&got.j);drawTree();};

@@ -8,13 +8,13 @@ const mock=()=>{const now=Math.floor(Date.now()/1000);
   d1:{title:'Which map?',agent:'',state:'question',question:'Newfoundland, Labrador, or both?',t:now-10},
   e1:{title:'Cover image',agent:'forecast',state:'done',end:now-9000,t:now-9000,result:'Made and placed in the draft.'}},
  triggers:{t1:{agent:'alerts',title:'Post when gusts pass 100',state:'waiting',cond:'Gust over 100 km/h',now:'now 90 at 7:31 AM',words:'post the facebook link when winds go over 100',action:'Posts the Wreckhouse graphic to Facebook',where:'Facebook',expires:now+30000,t:now}},
- feed:{c1:{title:'Wreckhouse graphic',status:'pending',t:now-60,text:'Gust number is live.',fb:{caption:'💨 Wreckhouse update <b>x</b>',comment:'All alerts: https://sheerrweather.ca/alerts/'}}},
+ feed:{p1:{title:'Lightning map',status:'info',t:now-99,img:'/_blob/aa',full:'/_blob/bb'},p2:{title:'Alert maps',status:'done',t:now-200,fb:{caption:'x',imgs:['/_blob/cc','/_blob/dd']}},c1:{title:'Wreckhouse graphic',status:'pending',t:now-60,text:'Gust number is live.',fb:{caption:'💨 Wreckhouse update <b>x</b>',comment:'All alerts: https://sheerrweather.ca/alerts/'}}},
  snap:{current:{data:{built:now,tasks:{ok:true,list:[{name:'TV 24-hour charts',agent:'channel',next:new Date(Date.now()+36e5).toISOString(),last:'ok'},{name:'Daily ad sheet check',agent:'ads',next:new Date(Date.now()+72e5).toISOString(),last:'ok'}]}}}}};
  const subs=[];const ds=(c,id)=>({id,exists:!!S[c][id],data:()=>S[c][id],metadata:{}});const fire=()=>subs.forEach(f=>f());window.S=S;window.fire=fire;window.sentMsgs=[];
  const col=c=>{const q={orderBy:()=>q,limit:()=>q,onSnapshot(f){const g=()=>f({docs:Object.keys(S[c]||{}).sort((a,b)=>(S[c][b].t||0)-(S[c][a].t||0)).map(i=>ds(c,i))});subs.push(g);setTimeout(g,20);}};return q;};
  const db={collection:col,doc:p=>{const [c,i]=p.split('/');return{onSnapshot(f){const g=()=>f(ds(c,i));subs.push(g);setTimeout(g,20);},async set(d){S[c][i]=d;fire();},async update(d){S[c][i]={...S[c][i],...d};fire();},async delete(){delete S[c][i];fire();}};}};
  const comments={anchorFor:async()=>({}),canSendToClaude:async()=>window.NOSEND?'no_session':'available',sendToClaude:async m=>{if(window.FAIL)throw{code:'claude_unavailable'};window.sentMsgs.push(m.text);}};
- window.claude={use:async n=>({db,comments,sample:async()=>({text:'Can’t do that here.'})}[n]||null)};};
+ window.claude={use:async n=>({db,comments,downloads:{save:async o=>{window.savedFile=o.filename;}},sample:async()=>({text:'Can’t do that here.'})}[n]||null)};};
 (async()=>{const b=await chromium.launch();let bad=0;const ok=(n,c)=>{console.log(c?'ok  ':'FAIL',n);if(!c)bad++;};
  for(const [n,vp,dark] of [['desktop',{width:1360,height:1000}],['phone',{width:390,height:844}],['dark',{width:1360,height:1000},1]]){
   const p=await b.newPage({viewport:vp,colorScheme:dark?'dark':'light'});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(mock);
@@ -27,6 +27,10 @@ const mock=()=>{const now=Math.floor(Date.now()/1000);
   ok('board: progress shown',/1 of 3 steps done/.test(await p.locator('#sWork').innerText()));ok('board: caption is text, not markup',(await bd()).includes('<b>x</b>'));
   await p.locator('#sWork summary').first().click();await p.evaluate(()=>fire());await p.waitForTimeout(80);ok('board: details stay open on a live update',await p.locator('#sWork >> text=Stop this job').isVisible());
   await p.locator('#sNeed >> text=Change it').click();await p.locator('#sNeed .chbox textarea').fill('bigger');await p.evaluate(()=>fire());await p.waitForTimeout(80);ok('board: typed change survives',await p.locator('#sNeed .chbox textarea').inputValue()==='bigger'&&await p.evaluate(()=>document.activeElement.dataset.draft==='c1'));await p.locator('#sNeed .chbox >> text=Cancel').click();
+  ok('board: pictures shown',await p.locator('#sPics .pic').count()===3);await p.evaluate(()=>{window.fetch=async u=>{window.got=u;return{ok:true,blob:async()=>new Blob(['x'],{type:'image/jpeg'})};}});
+  await p.locator('#sPics .pic').first().click();ok('picture opens full size',await p.evaluate(()=>document.querySelector('dialog.vw').open&&document.querySelector('dialog.vw img').getAttribute('src')==='/_blob/bb'));
+  await p.click('dialog.vw >> text=Save picture');await p.waitForTimeout(80);ok('picture saves',await p.evaluate(()=>got==='/_blob/bb'&&savedFile==='lightning-map.jpg'));
+  await p.click('dialog.vw >> text=Next');ok('next picture',await p.evaluate(()=>document.querySelector('dialog.vw img').getAttribute('src')==='/_blob/cc'));await p.click('dialog.vw >> text=Close');ok('picture closes',await p.evaluate(()=>!document.querySelector('dialog.vw').open));
   await p.click('[data-key="g:ads"]');ok('board: agent tile picks the target',/Ads/.test(await p.locator('#toName').innerText()));await p.click('#toClear');
   await p.click('.tab[data-pane=tr]');
   const t=()=>p.locator('#tree').innerText();
