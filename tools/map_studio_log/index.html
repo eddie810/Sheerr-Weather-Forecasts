@@ -34,12 +34,19 @@ mark{background:var(--blue);color:var(--bg);font-size:14px;font-weight:600;borde
 <div class="band wish"><div class="two"><div><h2>Not built yet</h2><p class="lead">Things you’ve asked about or asked for. When one is built, it moves into a version above.</p><ul id="next"></ul></div><div><h2>Good to know</h2><p class="lead">Limits in the current version.</p><ul id="know"></ul></div></div></div>
 <script>{
 // Newest version first. Add a new entry at the top for each update. n: marks what came in with the latest update.
-const VERSIONS=[{v:'0.2',when:'January 2, 2027',about:'Adds highway cameras. Live now.',groups:[
+const VERSIONS=[{v:'0.3',when:'January 2, 2027',about:'Adds mouse control of the map. Live now.',groups:[
+['Mouse control',[
+['Move, zoom and tilt','drag to move, scroll to zoom, right button (or Shift) and drag to tilt',1],
+['While a show plays','take the map at any time; the weather keeps moving and the saved scene stays as it was',1],
+['On air too','the OBS program link follows, without the buttons',1],
+['Back to planned view','one button, or the C key, glides back to the camera move you built',1],
+['Tilt in the camera keyframes','start straight down and swoop in low',1]]]]},
+{v:'0.2',when:'January 2, 2027',about:'Added highway cameras.',groups:[
 ['Highway cameras',[
-['A full scene','1 to 9 cameras in a grid, from any region',1],
-['Over other scenes','put them on any scene, or one on a map with a line to its spot',1],
-['Only working cameras go on air','a frozen picture is left out, and comes back by itself when it updates again',1],
-['In the Claude chat','ask for cameras by place',1]]]]},
+['A full scene','1 to 9 cameras in a grid, from any region'],
+['Over other scenes','put them on any scene, or one on a map with a line to its spot'],
+['Only working cameras go on air','a frozen picture is left out, and comes back by itself when it updates again'],
+['In the Claude chat','ask for cameras by place']]]]},
 {v:'0.1',when:'January 2, 2027',about:'The first numbered version: everything built on January 1 and 2, 2027. Live now.',groups:[
 ['Maps and scenes',[
 ['Forecast totals','how much snow, rain or ice'],
