@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sheerr Map Studio</title>
+<meta name="claude:search" content="Version history and feature list for Sheerr Map Studio, a private weather map and show builder. Lists the current version number, every feature grouped by use, limits to know about, and ideas not built yet. Also known as a changelog, release notes or what's new page. White and deep navy with a screenshot of the studio at the top.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1820);--ink:light-dark(#10222b,#e8f1f5);--soft:light-dark(#4b616c,#a3b8c2);--line:light-dark(#d3dde1,#24404d);--blue:light-dark(#0f6fa3,#5bbdec);--wish:light-dark(#e4f2fa,#10303f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(16px,calc((100vw - 1240px)/2),4vw)}
+header{background:#0b2735;color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+h1{font-size:clamp(38px,5vw,52px)}
+.ver{font:700 clamp(72px,11vw,128px)/.9 "Barlow Condensed",sans-serif;color:#6cc8f2;margin:18px 0 12px}
+header p{margin:0 0 10px;max-width:46ch;color:#d5e6ee}header a{color:#fff}
+img{display:block;width:100%;height:auto;border-radius:8px}
+h2{font-size:clamp(32px,4vw,42px)}
+.lead{color:var(--soft);max-width:65ch;margin:10px 0 0}
+.groups{columns:2;column-gap:clamp(28px,5vw,72px);margin-top:28px}
+section.g{break-inside:avoid;padding-block:16px 22px;border-top:2px solid var(--ink)}
+h3{font-size:27px;margin-bottom:8px}
+ul{margin:0;padding:0;list-style:none}
+li{padding:7px 0;border-top:1px solid var(--line)}li:first-child{border:0}
+b{font-weight:600}li span{color:var(--soft)}
+mark{background:var(--blue);color:var(--bg);font-size:14px;font-weight:600;border-radius:4px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.wish{background:var(--wish)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}.two ul{margin-top:16px}
+@media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}.groups{columns:1}}
+</style></head><body>
+<header class="band"><div class="top"><div><h1>Sheerr Map Studio</h1><div class="ver" id="ver"></div><p id="about"></p><p><a href="https://sheerrcast.sheerrweather.ca/studio/">Open Map Studio</a></p></div>
+<img src="studio.jpg" width="1500" height="950" alt="Map Studio with a rain, snow and ice map of Newfoundland and Labrador, wind numbers beside the towns, the layers list and the timeline"></div></header>
+<main id="log"></main>
+<div class="band wish"><div class="two"><div><h2>Not built yet</h2><p class="lead">Things you’ve asked about or asked for. When one is built, it moves into a version above.</p><ul id="next"></ul></div><div><h2>Good to know</h2><p class="lead">Limits in the current version.</p><ul id="know"></ul></div></div></div>
+<script>{
+// Newest version first. Add a new entry at the top for each update. n: marks what came in with the latest update.
+const VERSIONS=[{v:'0.1',when:'January 2, 2027',about:'The first numbered version: everything built on January 1 and 2, 2027. Live now.',groups:[
+['Maps and scenes',[
+['Forecast totals','how much snow, rain or ice'],
+['Highs, lows, gusts and wind chill','as single maps, with The Weather Company’s weather icons beside the temperatures'],
+['Moving maps','rain, snow and ice, temperatures, wind and wind chill through time, with clouds and pressure lines'],
+['Right-now maps','current temperatures, winds, gusts and wind chill, from Environment Canada stations first'],
+['Forecast scenes','7-day for any town, next 24 hours, current conditions, several towns'],
+['Hourly planner','1 to 8 panels, each any time from 1 hour to 7 days ahead'],
+['Title cards, photos and blank scenes','']]],
+['Layers',[
+['Map layers','temperatures, wind, gusts, wind chill, and snow or rain so far over any forecast map, taking turns on the timeline',1],
+['Windshield layers','words, live numbers, icons, pictures and boxes that stay put while the map moves',1],
+['Put on by hand','number boxes, words, arrows, areas, lows, highs and weather icons that stick to the map'],
+['Wind lines','flowing, or still with arrows'],
+['Groups','layers that move together, each group with its own town'],
+['Your own numbers','adjust the forecast, or type over any value']]],
+['Radar, satellite and storm tracking',[
+['Live radar and radar loops','with a sweeping beam, up to 24 hours back'],
+['HD radar','Holyrood and Marble Mountain'],
+['National radar','Canada and the U.S., every 5 minutes, from The Weather Company'],
+['Satellite','GOES-19 in natural colour, white clouds or coloured cloud tops'],
+['Storm tracker','draw, spotlight, tap for a reading, and storm tracks with arrival times, all while the show plays']]],
+['Weather alerts',[
+['Environment Canada alerts','pick them one by one, anywhere in Canada'],
+['Area and box','each fills itself in from the alert, and you can use your own words'],
+['Comes off by itself','once the alert has ended']]],
+['Timeline and camera',[
+['A timeline for every scene','the camera, weather, clouds and each layer have their own track'],
+['Pauses','hold at any keyframe until the space bar, or for a set time'],
+['Smooth labels','numbers and town names glide with the map, and new towns come in only at camera keyframes']]],
+['On air and saving',[
+['Program link for OBS','mirrors the builder while On air is on'],
+['OBS links','one for a single scene or for a whole story'],
+['Play in a window or full screen','with the space bar, or running by itself'],
+['Save pictures and videos','one scene, the whole story, or every scene separately; 16:9 and 9:16, plus 4:5 for pictures']]],
+['Claude chat',[
+['Builds and changes scenes','from what you type, with one Undo for each request'],
+['Stays off the air','changes wait for you while On air is on, and it can’t post anything'],
+['Sonnet or Opus','Sonnet is the usual one']]],
+['Look and sponsors',[
+['Flat map or globe','with terrain and camera tilt'],
+['Light and dark looks','with boxes behind the town numbers if you want them'],
+['Banner','your logo, the title and a big clock; forecast times are always on the hour'],
+['Future radar colours','14 steps each for rain, snow, freezing rain and ice pellets, or a simple set'],
+['Sponsor strip','logos, your own full-width image, or an empty space to fill later'],
+['Saved stories and scenes','name them, copy them, and use a scene in another story']]]]}];
+const NEXT=[['Lightning layer','needs a source you have the rights to show on air'],['Shows saved by name','one OBS address, and you choose which show is on it'],['Workspaces','folders such as Evening Forecast, Storm and Reels, each with its own look and sponsor'],['Custom WOOF runs','your own model runs, with 15-minute steps and the same colours'],['24-hour channel run by an agent','an idea only']];
+const KNOW=[['How far ahead','maps go about 3½ days: the 2.5 km model for the first 2 days, then the 10 km model'],['Alerts','Environment Canada’s public feed can run 30 minutes or more behind a new alert'],['Standard radar','misses most light snow'],['Forecast numbers','go on forecast maps, not on radar or right-now maps'],['Claude chat','stops at $10 US a day']];
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),li=([a,b,n])=>`<li><b>${E(a)}</b>${n?'<mark>Newest</mark>':''}${b?`<br><span>${E(b[0].toUpperCase()+b.slice(1))}</span>`:''}</li>`,$=i=>document.getElementById(i);
+$('ver').textContent=VERSIONS[0].v;$('about').textContent=VERSIONS[0].about;$('next').innerHTML=NEXT.map(li).join('');$('know').innerHTML=KNOW.map(li).join('');
+$('log').innerHTML=VERSIONS.map(V=>`<div class="band" id="v${V.v.replace('.','-')}"><h2>What’s in version ${E(V.v)}</h2><p class="lead">${E(V.when)}</p><div class="groups">${V.groups.map(([t,L])=>`<section class="g"><h3>${E(t)}</h3><ul>${L.map(li).join('')}</ul></section>`).join('')}</div></div>`).join('');
+}</script></body></html>
