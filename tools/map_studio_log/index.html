@@ -18,7 +18,7 @@ header p{margin:0 0 10px;max-width:46ch;color:#d5e6ee}header a{color:#fff}
 img{display:block;width:100%;height:auto;border-radius:8px}
 h2{font-size:clamp(32px,4vw,42px)}
 .lead{color:var(--soft);max-width:65ch;margin:10px 0 0}
-.groups{columns:2;column-gap:clamp(28px,5vw,72px);margin-top:28px}
+.groups.one{columns:1}.groups.one ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:32px}.groups:not(.one){columns:2;column-gap:clamp(28px,5vw,72px);margin-top:28px}
 section.g{break-inside:avoid;padding-block:16px 22px;border-top:2px solid var(--ink)}
 h3{font-size:27px;margin-bottom:8px}
 ul{margin:0;padding:0;list-style:none}
@@ -26,7 +26,7 @@ li{padding:7px 0;border-top:1px solid var(--line)}li:first-child{border:0}
 b{font-weight:600}li span{color:var(--soft)}
 mark{background:var(--blue);color:var(--bg);font-size:14px;font-weight:600;border-radius:4px;padding:1px 7px;margin-left:6px;white-space:nowrap}
 .wish{background:var(--wish)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}.two ul{margin-top:16px}
-@media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}.groups{columns:1}}
+@media(min-width:821px){.one li{border:0}}@media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}.groups:not(.one){columns:1}}
 </style></head><body>
 <header class="band"><div class="top"><div><h1>Sheerr Map Studio</h1><div class="ver" id="ver"></div><p id="about"></p><p><a href="https://sheerrcast.sheerrweather.ca/studio/">Open Map Studio</a></p></div>
 <img src="studio.jpg" width="1500" height="950" alt="Map Studio with a rain, snow and ice map of Newfoundland and Labrador, wind numbers beside the towns, the layers list and the timeline"></div></header>
@@ -34,7 +34,13 @@ mark{background:var(--blue);color:var(--bg);font-size:14px;font-weight:600;borde
 <div class="band wish"><div class="two"><div><h2>Not built yet</h2><p class="lead">Things you’ve asked about or asked for. When one is built, it moves into a version above.</p><ul id="next"></ul></div><div><h2>Good to know</h2><p class="lead">Limits in the current version.</p><ul id="know"></ul></div></div></div>
 <script>{
 // Newest version first. Add a new entry at the top for each update. n: marks what came in with the latest update.
-const VERSIONS=[{v:'0.1',when:'January 2, 2027',about:'The first numbered version: everything built on January 1 and 2, 2027. Live now.',groups:[
+const VERSIONS=[{v:'0.2',when:'January 2, 2027',about:'Adds highway cameras. Live now.',groups:[
+['Highway cameras',[
+['A full scene','1 to 9 cameras in a grid, from any region',1],
+['Over other scenes','put them on any scene, or one on a map with a line to its spot',1],
+['Only working cameras go on air','a frozen picture is left out, and comes back by itself when it updates again',1],
+['In the Claude chat','ask for cameras by place',1]]]]},
+{v:'0.1',when:'January 2, 2027',about:'The first numbered version: everything built on January 1 and 2, 2027. Live now.',groups:[
 ['Maps and scenes',[
 ['Forecast totals','how much snow, rain or ice'],
 ['Highs, lows, gusts and wind chill','as single maps, with The Weather Company’s weather icons beside the temperatures'],
@@ -44,8 +50,8 @@ const VERSIONS=[{v:'0.1',when:'January 2, 2027',about:'The first numbered versio
 ['Hourly planner','1 to 8 panels, each any time from 1 hour to 7 days ahead'],
 ['Title cards, photos and blank scenes','']]],
 ['Layers',[
-['Map layers','temperatures, wind, gusts, wind chill, and snow or rain so far over any forecast map, taking turns on the timeline',1],
-['Windshield layers','words, live numbers, icons, pictures and boxes that stay put while the map moves',1],
+['Map layers','temperatures, wind, gusts, wind chill, and snow or rain so far over any forecast map, taking turns on the timeline'],
+['Windshield layers','words, live numbers, icons, pictures and boxes that stay put while the map moves'],
 ['Put on by hand','number boxes, words, arrows, areas, lows, highs and weather icons that stick to the map'],
 ['Wind lines','flowing, or still with arrows'],
 ['Groups','layers that move together, each group with its own town'],
@@ -80,9 +86,9 @@ const VERSIONS=[{v:'0.1',when:'January 2, 2027',about:'The first numbered versio
 ['Future radar colours','14 steps each for rain, snow, freezing rain and ice pellets, or a simple set'],
 ['Sponsor strip','logos, your own full-width image, or an empty space to fill later'],
 ['Saved stories and scenes','name them, copy them, and use a scene in another story']]]]}];
-const NEXT=[['Scheduled pictures for the website','pick a scene and the times; it’s drawn with the newest data and sent straight to Bunny, so the website always shows the latest one'],['One connected platform','Map Studio, the website, the app, push alerts, social posts and the 24-hour channel working as one: make it once, then send it everywhere from one place'],['511NL traffic cameras','built and tested, not live yet'],['Generated backgrounds','needs a picture-making service added; Claude can’t make photos itself'],['Lightning layer','needs a source you have the rights to show on air'],['Shows saved by name','one OBS address, and you choose which show is on it'],['Workspaces','folders such as Evening Forecast, Storm and Reels, each with its own look and sponsor'],['Custom WOOF runs','your own model runs, with 15-minute steps and the same colours'],['24-hour channel run by an agent','an idea only']];
-const KNOW=[['How far ahead','maps go about 3½ days: the 2.5 km model for the first 2 days, then the 10 km model'],['Alerts','Environment Canada’s public feed can run 30 minutes or more behind a new alert'],['Standard radar','misses most light snow'],['Forecast numbers','go on forecast maps, not on radar or right-now maps'],['Claude chat','stops at $10 US a day']];
+const NEXT=[['Your own app','replaces the current Sheerr Weather app, as an update to the same store listings; fully yours to shape, with alerts by town'],['Scheduled pictures for the website','pick a scene and the times; it’s drawn with the newest data and sent straight to Bunny, so the website always shows the latest one'],['One connected platform','Map Studio, the website, the app, push alerts, social posts and the 24-hour channel working as one: make it once, then send it everywhere from one place'],['Generated backgrounds','needs a picture-making service added; Claude can’t make photos itself'],['Lightning layer','needs a source you have the rights to show on air'],['Shows saved by name','one OBS address, and you choose which show is on it'],['Workspaces','folders such as Evening Forecast, Storm and Reels, each with its own look and sponsor'],['Custom WOOF runs','your own model runs, with 15-minute steps and the same colours'],['24-hour channel run by an agent','an idea only']];
+const KNOW=[['Highway cameras','511NL’s pictures have been frozen since the evening of January 1, so none show until they update'],['Five cameras not available','Springdale, St. George’s, Burgeo and the two Wreckhouse signs: 511NL refuses Map Studio’s server for these'],['How far ahead','maps go about 3½ days: the 2.5 km model for the first 2 days, then the 10 km model'],['Alerts','Environment Canada’s public feed can run 30 minutes or more behind a new alert'],['Standard radar','misses most light snow'],['Forecast numbers','go on forecast maps, not on radar or right-now maps'],['Claude chat','stops at $10 US a day']];
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),li=([a,b,n])=>`<li><b>${E(a)}</b>${n?'<mark>Newest</mark>':''}${b?`<br><span>${E(b[0].toUpperCase()+b.slice(1))}</span>`:''}</li>`,$=i=>document.getElementById(i);
 $('ver').textContent=VERSIONS[0].v;$('about').textContent=VERSIONS[0].about;$('next').innerHTML=NEXT.map(li).join('');$('know').innerHTML=KNOW.map(li).join('');
-$('log').innerHTML=VERSIONS.map(V=>`<div class="band" id="v${V.v.replace('.','-')}"><h2>What’s in version ${E(V.v)}</h2><p class="lead">${E(V.when)}</p><div class="groups">${V.groups.map(([t,L])=>`<section class="g"><h3>${E(t)}</h3><ul>${L.map(li).join('')}</ul></section>`).join('')}</div></div>`).join('');
+$('log').innerHTML=VERSIONS.map((V,i)=>`<div class="band" id="v${V.v.replace('.','-')}"><h2>${i?'':'New in '}${i?'V':'v'}ersion ${E(V.v)}</h2><p class="lead">${E(V.when)}</p><div class="groups${V.groups.length<2?' one':''}">${V.groups.map(([t,L])=>`<section class="g"><h3>${E(t)}</h3><ul>${L.map(li).join('')}</ul></section>`).join('')}</div></div>`).join('');
 }</script></body></html>
